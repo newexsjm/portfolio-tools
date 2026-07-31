@@ -173,10 +173,57 @@ function fieldFromSections(sections, field) {
   return ''
 }
 
+/**
+ * 사람이 친 연·월을 폴더명에 쓸 형태로 다듬습니다.
+ *
+ * 읽을 수 없으면 null 을 돌려줍니다. 오늘 날짜로 조용히 바꿔치우지 않습니다 —
+ * 그러면 사용자가 넣은 값이 경고 없이 사라지고, 화면에서는
+ * 「고쳤는데 안 바뀐」 것으로 보입니다.
+ *
+ * 일자는 버리지 않습니다. 읽기는 되는데 쓰기에서 사라지면
+ * 없애려던 조용한 대체가 그대로 남는 셈이 됩니다.
+ *
+ *   ''                              → 오늘 연월
+ *   2024                            → 2024
+ *   2024-2 · 2024.2 · 2024/02 · 2024 2 · 202402  → 2024-02
+ *   2024-02-15 · 20240215           → 2024-02-15
+ *   진행중 · 24-02 · 2024-13        → null
+ */
+function normalizeDate(input) {
+  const s = String(input ?? '').trim()
+  if (!s) return new Date().toISOString().slice(0, 7)
+
+  // 구분자를 '-' 하나로 통일합니다. '2024. 2.' 처럼 끝에 붙은 것도 털어냅니다
+  const t = s.replace(/[.\/\s]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '')
+
+  const build = (y, mo, d) => {
+    const Y = Number(y)
+    if (!(Y >= 1900 && Y <= 2999)) return null
+    if (mo == null) return String(Y)
+    const M = Number(mo)
+    if (!(M >= 1 && M <= 12)) return null
+    const ym = `${Y}-${String(M).padStart(2, '0')}`
+    if (d == null) return ym
+    const D = Number(d)
+    if (!(D >= 1 && D <= 31)) return null          // 달마다 며칠인지까지는 보지 않습니다
+    return `${ym}-${String(D).padStart(2, '0')}`
+  }
+
+  let m
+  if ((m = t.match(/^(\d{4})$/)))                     return build(m[1], null, null)
+  if ((m = t.match(/^(\d{4})-(\d{1,2})$/)))           return build(m[1], m[2], null)
+  if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return build(m[1], m[2], m[3])
+  if ((m = t.match(/^(\d{4})(\d{2})$/)))              return build(m[1], m[2], null)
+  if ((m = t.match(/^(\d{4})(\d{2})(\d{2})$/)))       return build(m[1], m[2], m[3])
+  return null
+}
+
+// 연도만 쓴 폴더도 읽습니다. normalizeDate 가 '2024' 를 그대로 돌려주므로
+// 여기서 못 읽으면 만든 직후에 제목이 통째로 폴더명이 되어 버립니다
 function parseFolderName(name) {
-  let m = name.match(/^(\d{4}-\d{2}(?:-\d{2})?)_([^_]*)_(.+)$/)
+  let m = name.match(/^(\d{4}(?:-\d{2}(?:-\d{2})?)?)_([^_]*)_(.+)$/)
   if (m) return { date: m[1], client: m[2].trim(), title: m[3].replace(/_/g, ' ').trim() }
-  m = name.match(/^(\d{4}-\d{2}(?:-\d{2})?)_(.+)$/)
+  m = name.match(/^(\d{4}(?:-\d{2}(?:-\d{2})?)?)_(.+)$/)
   if (m) return { date: m[1], client: '', title: m[2].replace(/_/g, ' ').trim() }
   return { date: '', client: '', title: name.replace(/_/g, ' ').trim() }
 }
@@ -764,6 +811,6 @@ if (isEntry) await main()
 
 export {
   parseFrontmatterWithMaps, splitSections, fieldFromSections,
-  parseFolderName, slugify, nfc, findEntry, isHidden,
+  parseFolderName, normalizeDate, slugify, nfc, findEntry, isHidden,
   IMAGE_EXT, VIDEO_EXT, SCORE_FIELDS, SECTION_ALIAS, PAGES_DIR,
 }

@@ -1,6 +1,6 @@
 {
-  "version": "2.7.1",
-  "notes": "업데이트 시험",
+  "version": "2.8.0",
+  "notes": "연·월 입력 정규화 · 정보 패널 저장 경고 · 사이트 보기 버튼 분리 · 배포 주소",
   "files": [
     {
       "path": "src/components/Blocks.astro",
@@ -64,13 +64,13 @@
     },
     {
       "path": "tools/admin-ui.html",
-      "sha256": "6360979d3090e60996d0e9c096c19eba998823e253831fb64ef39b7768d47f22",
-      "size": 105637
+      "sha256": "ad8cb2b0bbe549738ee802e8c87763abe1e5efc79d70dd9632ba03ba90ed07f0",
+      "size": 114962
     },
     {
       "path": "tools/admin.mjs",
-      "sha256": "4c6d772a2ec35c7763d4379e1422e9981bc4c0ea79b837000c5e4f14453dd979",
-      "size": 50602
+      "sha256": "0df438934f13d69ca62c0235b293e3dd6f9787f6df575a052d57352709b31d24",
+      "size": 52383
     },
     {
       "path": "tools/build-images.mjs",
@@ -84,8 +84,8 @@
     },
     {
       "path": "tools/scan.mjs",
-      "sha256": "94d48d614e3edba183bcac8e37147b5c675138372e2dc5cb19ac0953b058954c",
-      "size": 30126
+      "sha256": "d4d4f6b760243a5ed01e9cdbc86409e87eeee5cb868387d818a0c8256f466734",
+      "size": 32345
     }
   ]
 }

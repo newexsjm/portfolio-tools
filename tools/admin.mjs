@@ -20,7 +20,7 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import {
   parseFrontmatterWithMaps, splitSections, fieldFromSections,
-  parseFolderName, slugify, nfc, findEntry, isHidden, IMAGE_EXT, VIDEO_EXT, PAGES_DIR,
+  parseFolderName, normalizeDate, slugify, nfc, findEntry, isHidden, IMAGE_EXT, VIDEO_EXT, PAGES_DIR,
   parseBlocks, serializeBlocks,
 } from './scan.mjs'
 
@@ -29,7 +29,7 @@ const ROOT = path.resolve(process.argv[2] ?? './content')
 const WANT_PORT = Number(process.env.PORT ?? 4321)
 let PORT = WANT_PORT   // 자리가 차 있으면 옆 번호로 옮깁니다
 const UI = path.join(HERE, 'admin-ui.html')
-const VERSION = '2.7.1'
+const VERSION = '2.8.0'
 
 /** 실행기(.command)가 종료코드 99를 보면 다시 띄운다 */
 const RESTART_CODE = 99
@@ -163,6 +163,9 @@ const SITEFILE = 'site.json'
 
 const SITE_DEFAULT = () => ({
   title: '', description: '', favicon: '', ogImage: '',
+  // 배포된 사이트 주소. 개발 서버가 없을 때 「사이트 보기」가 여기를 엽니다.
+  // 설치본마다 다르므로 기본값은 비워 둡니다 — 처음 저장할 때 생깁니다
+  deployUrl: '',
   home: { cover: '', headline: '', intro: '' },
   about: { text: '', image: '' },
   contact: { email: '', phone: '', kakao: '' },
@@ -214,11 +217,6 @@ const DEFAULT_PAGES = [
   { slug: 'contact', title: '연락', menu: '연락', order: 2, home: false, visible: true },
 ]
 
-/**
- * Astro 개발 서버가 몇 번 포트에 떠 있는지 찾습니다.
- * 관리 서버와 번호가 겹치면 한쪽이 밀리므로 고정할 수가 없습니다.
- * 관리 화면 자신은 admin-ui.html 을 내주므로 표식으로 걸러냅니다.
- */
 /* ------------------------------------------------------------------ *
  * 자동 업데이트
  *
@@ -343,21 +341,32 @@ async function confirmUpdate() {
   console.log(`업데이트 확인됨: ${info.from} → ${info.to}`)
 }
 
+/**
+ * Astro 개발 서버가 몇 번 포트에 떠 있는지 찾습니다.
+ * 관리 서버와 번호가 겹치면 한쪽이 밀리므로 고정할 수가 없습니다.
+ * 관리 화면 자신은 admin-ui.html 을 내주므로 표식으로 걸러냅니다.
+ */
 async function findRunningSite() {
   // Astro 개발 서버는 요청을 받은 뒤에 페이지를 컴파일해서 첫 응답이 느립니다.
   // 짧게 끊으면 멀쩡히 떠 있는데도 못 찾습니다.
+  // Astro 개발 서버는 IPv6 루프백([::1])에만 묶이는 일이 있습니다.
+  // 127.0.0.1 만 두드리면 멀쩡히 떠 있는 서버를 영영 못 찾습니다.
+  // 브라우저는 localhost 를 알아서 풀어주므로 돌려주는 주소는 그대로 둡니다.
+  const HOSTS = ['127.0.0.1', '[::1]']
+
   const probe = async (p) => {
     if (p === PORT) return null
-    try {
-      const r = await fetch(`http://127.0.0.1:${p}/`, { signal: AbortSignal.timeout(6000) })
-      if (!r.ok) return null
-      const text = await r.text()
-      if (text.includes('id="pageNav"')) return null   // 관리 화면
-      if (!/<html|<!doctype/i.test(text)) return null
-      return `http://localhost:${p}`
-    } catch {
-      return null
+    for (const host of HOSTS) {
+      try {
+        const r = await fetch(`http://${host}:${p}/`, { signal: AbortSignal.timeout(6000) })
+        if (!r.ok) continue
+        const text = await r.text()
+        if (text.includes('id="pageNav"')) return null   // 관리 화면. 다른 주소로 또 볼 것 없음
+        if (!/<html|<!doctype/i.test(text)) continue
+        return `http://localhost:${p}`
+      } catch { /* 이 주소로는 안 닿음. 다음 주소를 봅니다 */ }
     }
+    return null
   }
 
   const ports = []
@@ -790,7 +799,8 @@ const store = {
   async createProject({ category, date, client, title }) {
     const cat = safe(category), t = safe(title)
     if (!cat || !t) throw new Error('카테고리와 제목이 필요합니다')
-    const d = /^\d{4}-\d{2}$/.test(date ?? '') ? date : new Date().toISOString().slice(0, 7)
+    const d = normalizeDate(date)
+    if (!d) throw new Error('연·월을 읽을 수 없습니다. 2024-02, 2024.2, 2024 처럼 넣어주세요')
     const name = `${d}_${safe(client)}_${t.replace(/\s+/g, ' ')}`
     const catDisk = await findEntry(ROOT, cat)
     const dir = path.join(ROOT, catDisk, name)
@@ -804,8 +814,15 @@ const store = {
    * 폴더명이 바뀌면 slug 가 따라 바뀌어 이미 보낸 링크가 죽습니다.
    * 그래서 이름을 바꾸기 직전에 지금 주소를 note.md 에 박아둡니다.
    * 주소를 직접 지정해 둔 경우에는 건드리지 않습니다.
+   *
+   * 다만 날짜를 정정하는 중이라면 잘못된 주소가 굳어버립니다. 그래서
+   * 화면이 slug 를 함께 보내면 그쪽을 따릅니다.
+   *   값이 있으면   → 그대로 씁니다
+   *   빈 문자열이면 → 지웁니다. 자동 고정도 하지 않습니다 (폴더명에서 다시 만들어짐)
+   *   키가 없으면   → 예전대로 옛 주소를 박아둡니다
    */
-  async renameProject({ dir: rel, category, date, client, title }) {
+  async renameProject(body) {
+    const { dir: rel, category, date, client, title, slug } = body ?? {}
     const [oldCat, oldProj] = nfc(rel).split('/')
     const from = await projectPath(rel)
     const hidden = isHidden(oldProj)
@@ -814,11 +831,17 @@ const store = {
 
     const t = safe(title)
     if (!t) throw new Error('제목이 필요합니다')
-    const d = /^\d{4}-\d{2}(-\d{2})?$/.test(date ?? '') ? date : was.date
+    const d = normalizeDate(date)
+    if (!d) throw new Error('연·월을 읽을 수 없습니다. 2024-02, 2024.2, 2024 처럼 넣어주세요')
     const cat = safe(category) || oldCat
 
     const note = await readNote(rel)
-    if (!note.slug) {
+    if (body && 'slug' in body) {
+      const want = safe(slug)
+      const next = { ...note }
+      if (want) next.slug = want; else delete next.slug
+      await store.saveNote(rel, next)
+    } else if (!note.slug) {
       await store.saveNote(rel, { ...note, slug: slugify(`${was.date}-${was.title}`) })
     }
 
@@ -1069,7 +1092,12 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/category') return json(res, await store.readCategory(q('dir')))
     if (req.method === 'GET' && p === '/api/site') return json(res, await store.readSite())
     if (req.method === 'GET' && p === '/api/update') return json(res, await checkUpdate())
-    if (req.method === 'GET' && p === '/api/site-url') return json(res, { url: await findRunningSite() })
+    // 개발 서버와 배포 주소를 함께 내줍니다. 관리 화면이 어느 화면에 있든
+    // 한 번의 호출로 「사이트 보기」를 결정할 수 있게 하기 위한 것입니다
+    if (req.method === 'GET' && p === '/api/site-url') {
+      const site = await store.readSite().catch(() => ({}))
+      return json(res, { url: await findRunningSite(), deployUrl: site.deployUrl ?? '' })
+    }
     if (req.method === 'GET' && p === '/api/site-pages') return json(res, { pages: await store.listSitePages() })
     if (req.method === 'GET' && p === '/api/site-page') return json(res, await store.readSitePage(q('slug')))
     if (req.method === 'GET' && p === '/api/page') return json(res, await store.readPage(q('project')))

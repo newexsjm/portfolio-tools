@@ -1,0 +1,14 @@
+---
+import { getCategories } from '../lib/source.js'
+const { current } = Astro.props
+const cats = getCategories()
+---
+{cats.length > 0 && (
+  <nav class="catnav">
+    <a href="/portfolio" aria-current={!current ? 'page' : undefined}>전체</a>
+    {cats.map((c) => (
+      <a href={`/${encodeURIComponent(c.slug)}`}
+         aria-current={current === c.slug ? 'page' : undefined}>{c.name}</a>
+    ))}
+  </nav>
+)}

@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro'
+import Card from '../components/Card.astro'
+import Blocks from '../components/Blocks.astro'
+import { getSite, getMainPage, getCategories, getFeatured } from '../lib/source.js'
+
+const site = getSite()
+const main = getMainPage()
+const home = site.home ?? {}
+const cats = getCategories()
+const featured = getFeatured()
+---
+<Base>
+  <section class="hero wrap">
+    <h1>{home.headline || site.description || site.title || '작업 기록'}</h1>
+    {home.intro && <p class="lede">{home.intro}</p>}
+  </section>
+
+  {main
+    ? <div class="wrap"><Blocks blocks={main.blocks} /></div>
+    : (
+      <>
+        {home.blocks?.length > 0 && <div class="wrap"><Blocks blocks={home.blocks} /></div>}
+        {featured.length > 0 && (
+          <section class="band wrap">
+            <p class="eyebrow"><span class="tick"></span>대표작</p>
+            <div class="grid">{featured.map((p, i) => <Card p={p} wide={i === 0} />)}</div>
+          </section>
+        )}
+        {cats.map((c) => (
+          <section class="band wrap">
+            <h2>{c.name}</h2>
+            <div class="grid">{c.projects.map((p) => <Card p={p} />)}</div>
+          </section>
+        ))}
+      </>
+    )}
+</Base>

@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro'
+import Blocks from '../../components/Blocks.astro'
+import Figure from '../../components/Figure.astro'
+import { getWorkRoutes, getWork } from '../../lib/source.js'
+
+export function getStaticPaths() { return getWorkRoutes() }
+
+const w = getWork(Astro.params.slug)
+---
+<Base title={w.title} noindex={w.unlisted}>
+  <article class="work wrap">
+    <p class="eyebrow"><span class="tick"></span>{w.category}</p>
+    <h1>{w.title}</h1>
+    <ul class="facts">
+      {w.client && <li><b>{w.client}</b></li>}
+      {w.date && <li>{w.date}</li>}
+      {w.tech?.length > 0 && <li>{w.tech.join(' · ')}</li>}
+    </ul>
+
+    {w.kind === 'page' ? (
+      <>
+        {/* 설명페이지에도 대표 이미지를 먼저 놓습니다.
+            미리보기가 보여주는 것과 실제가 같아야 합니다 */}
+        {w.cover && <div class="figs n1"><Figure img={w.cover} /></div>}
+        <Blocks blocks={w.blocks} />
+        {w.media.length > 0 && (
+          <>
+            <p class="eyebrow" style="margin-top:56px"><span class="tick"></span>이 작업의 화면</p>
+            <div class={`figs n${Math.min(w.media.length, 4)}`}>
+              {w.media.map((img) => <Figure img={img} sizes="(max-width: 640px) 100vw, 440px" />)}
+            </div>
+          </>
+        )}
+      </>
+    ) : (
+      <>
+        {w.summary && <div class="prose"><p>{w.summary}</p></div>}
+        {w.cover && <div class="figs n1"><Figure img={w.cover} /></div>}
+        {w.sections.length > 0 && (
+          <div class="prose">
+            {w.sections.map(([label, text]) => (<><h2>{label}</h2><p>{text}</p></>))}
+          </div>
+        )}
+        {w.media.length > 1 && (
+          <div class={`figs n${Math.min(w.media.length - 1, 4)}`}>
+            {w.media.slice(1).map((img) => <Figure img={img} sizes="(max-width: 640px) 100vw, 440px" />)}
+          </div>
+        )}
+      </>
+    )}
+
+    {w.attachments.length > 0 && (
+      <ul class="files">
+        {w.attachments.map((a) => (
+          <li><a href={a.href} download={a.name}>{a.name}</a></li>
+        ))}
+      </ul>
+    )}
+  </article>
+</Base>

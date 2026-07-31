@@ -1,0 +1,91 @@
+{
+  "version": "2.7.1",
+  "notes": "업데이트 시험",
+  "files": [
+    {
+      "path": "src/components/Blocks.astro",
+      "sha256": "4dfd418af35ecb46b664d4be23abee1d87b6c8695ed935237a4f0000eb78a662",
+      "size": 1392
+    },
+    {
+      "path": "src/components/Card.astro",
+      "sha256": "9f00075185acfe36433dbefcc133244920bcd4350b126656eab130767193f390",
+      "size": 626
+    },
+    {
+      "path": "src/components/CatNav.astro",
+      "sha256": "b473cfaf5c4af56c9de7a1fa9294759d1c53ea1372a88b4b5f4b74f48536c3ad",
+      "size": 413
+    },
+    {
+      "path": "src/components/Figure.astro",
+      "sha256": "18b532dee0e4814910f251828a55dab947e7c61dc29436b9c4cdb70fdde0557d",
+      "size": 1083
+    },
+    {
+      "path": "src/layouts/Base.astro",
+      "sha256": "870834989320c4a1378b1557fc586e06bd81f3926ba7a121aa381c24fe2496c1",
+      "size": 2222
+    },
+    {
+      "path": "src/lib/source.js",
+      "sha256": "ce71db97b7c280f1c8a92a4a8f9355ddcf3fca85717c1be89e3a5966dad6cdc0",
+      "size": 10303
+    },
+    {
+      "path": "src/pages/[slug].astro",
+      "sha256": "f6cc28c140c17305e955b54aff6bf9bde00de494cfdc7ed200c562e85c93f223",
+      "size": 1057
+    },
+    {
+      "path": "src/pages/404.astro",
+      "sha256": "914107ebb85b932058e2d0aa82db7048ef62a5e598ed7362e19c243c0c1d64ba",
+      "size": 335
+    },
+    {
+      "path": "src/pages/index.astro",
+      "sha256": "94c1911a45c537c74dbb9a6f42fcf5ce1cfdc1911de1bf57be91a0ca5caba543",
+      "size": 1227
+    },
+    {
+      "path": "src/pages/portfolio.astro",
+      "sha256": "40d7b29e2c404a338f7760e1b47a203553ed6a76f74067a391b7f12551fda718",
+      "size": 840
+    },
+    {
+      "path": "src/pages/work/[slug].astro",
+      "sha256": "acd1f56533444a73ece25f168e4db6cdd466c3cba53aee020f7f2c227e08b9f3",
+      "size": 2134
+    },
+    {
+      "path": "src/styles/site.css",
+      "sha256": "138e52de44c70f18d8f89f8fa93b5d65efc882083394a40e70612e77bbe72627",
+      "size": 13636
+    },
+    {
+      "path": "tools/admin-ui.html",
+      "sha256": "6360979d3090e60996d0e9c096c19eba998823e253831fb64ef39b7768d47f22",
+      "size": 105637
+    },
+    {
+      "path": "tools/admin.mjs",
+      "sha256": "4c6d772a2ec35c7763d4379e1422e9981bc4c0ea79b837000c5e4f14453dd979",
+      "size": 50602
+    },
+    {
+      "path": "tools/build-images.mjs",
+      "sha256": "2ab871a6ecfc0d04864078d872dec656528cdbf9e4c2652829b8da93a54503ed",
+      "size": 8379
+    },
+    {
+      "path": "tools/runner.mjs",
+      "sha256": "35f21a5980160272ea0950c3d14db7b2b393cd09228556286a567d6da22e7ef0",
+      "size": 4088
+    },
+    {
+      "path": "tools/scan.mjs",
+      "sha256": "94d48d614e3edba183bcac8e37147b5c675138372e2dc5cb19ac0953b058954c",
+      "size": 30126
+    }
+  ]
+}

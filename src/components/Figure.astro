@@ -1,0 +1,27 @@
+---
+/**
+ * sizes 는 여기서 정합니다. source.js 는 화면에서 몇 px 로 보이는지 모릅니다.
+ * frame 은 CSS 로만 그립니다 — 목업 이미지를 쓰면 기기 세대가 바뀔 때 낡습니다.
+ *
+ * 모서리는 이미지가 아니라 감싸는 상자(.fr-screen)에 겁니다.
+ * img 에 직접 걸면 축소된 래스터의 가장자리가 계단처럼 보입니다.
+ */
+const { img, sizes = '(max-width: 640px) 100vw, 900px' } = Astro.props
+const frame = img?.frame ?? null
+---
+{img && (
+  <figure>
+    <div class={frame ? `fr fr-${frame}` : undefined}>
+      {frame === 'browser' && (
+        <div class="fr-bar"><span></span><span></span><span></span></div>
+      )}
+      <div class={frame ? 'fr-screen' : undefined}>
+        <img src={img.src} srcset={img.srcset} sizes={sizes}
+             width={img.width} height={img.height}
+             alt={img.alt} loading="lazy" decoding="async" />
+      </div>
+      {frame === 'console' && <div class="fr-chin"></div>}
+    </div>
+    {img.caption && <figcaption>{img.caption}</figcaption>}
+  </figure>
+)}

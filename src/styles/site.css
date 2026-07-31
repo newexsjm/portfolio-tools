@@ -1,0 +1,365 @@
+/* ------------------------------------------------------------------ *
+ * 카드형 템플릿
+ *
+ * 템플릿을 갈아끼울 때 건드리는 건 :root 의 값들입니다.
+ * 갤러리형·문서형은 이 블록만 바꿔 끼웁니다.
+ * ------------------------------------------------------------------ */
+
+:root {
+  /* 판형 */
+  --measure: 900px;      /* 본문 최대 폭 */
+  --cell: 180px;         /* 격자 칸 최소폭 */
+  --fit: cover;          /* 썸네일 채우기. contain 으로 바꾸면 안 자릅니다 */
+  --round: 12px;         /* 카드 모서리 */
+  --gap: 20px;
+
+  /* 색 — 진단장비 하우징의 차가운 흰색과 모니터 트레이스의 초록 */
+  --paper: #f7f8f9;
+  --card: #ffffff;
+  --ink: #16191d;
+  --graphite: #5b6672;
+  --rule: #dfe3e7;
+  --signal: #0b6e5f;
+
+  --serif: 'IBM Plex Sans KR', 'Pretendard Variable', system-ui, sans-serif;
+  --sans: 'Pretendard Variable', 'Apple SD Gothic Neo', system-ui, sans-serif;
+
+  --step: clamp(2.2rem, 1.2rem + 3.4vw, 3.6rem);
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  overflow-x: clip;   /* 화면 끝까지 깔리는 스테이지가 가로 스크롤을 만들지 않게 */
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  word-break: keep-all;       /* 한글 단어가 중간에서 안 끊기게 */
+  overflow-wrap: anywhere;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+
+.wrap { width: min(100% - 40px, var(--measure)); margin-inline: auto; }
+
+/* ── 눈금 ─────────────────────────────────────────────────────────
+ * 초음파 화면 가장자리의 깊이 눈금에서 가져왔습니다.
+ * 이 사이트에서 유일하게 장식적인 요소이고, 그래서 하나만 씁니다.
+ * ---------------------------------------------------------------- */
+.tick {
+  width: 13px;
+  height: 34px;
+  flex: none;
+  border-left: 2px solid var(--signal);
+  background: repeating-linear-gradient(
+    to bottom, var(--rule) 0 1.5px, transparent 1.5px 7px
+  );
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+  font-family: var(--serif);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  color: var(--graphite);
+}
+
+/* ── 머리·꼬리 ───────────────────────────────────────────────── */
+.top {
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+.top .wrap {
+  display: flex; align-items: baseline; gap: 8px 22px;
+  flex-wrap: wrap; padding: 20px 0;
+}
+.brand {
+  font-family: var(--serif); font-weight: 700;
+  font-size: 1rem; letter-spacing: -.01em; text-decoration: none;
+  margin-right: auto;
+}
+.top nav { display: flex; gap: 18px; flex-wrap: wrap; }
+.top nav a {
+  font-size: .9rem; color: var(--graphite);
+  text-decoration: none; padding-bottom: 2px;
+  border-bottom: 1.5px solid transparent;
+}
+.top nav a:hover, .top nav a[aria-current='page'] {
+  color: var(--ink); border-bottom-color: var(--signal);
+}
+
+.foot {
+  margin-top: 90px; padding: 34px 0 60px;
+  border-top: 1px solid var(--rule);
+  font-size: .85rem; color: var(--graphite);
+}
+.foot a { text-decoration-color: var(--rule); }
+
+/* ── 홈 머리말 ───────────────────────────────────────────────── */
+.hero { padding: 80px 0 64px; }
+.hero h1 {
+  font-family: var(--serif);
+  font-size: var(--step);
+  font-weight: 700; line-height: 1.25; letter-spacing: -.02em;
+  margin: 0; max-width: 20ch;
+}
+.hero .lede {
+  margin: 22px 0 0; max-width: 46ch;
+  font-size: 1.05rem; color: var(--graphite);
+}
+
+/* ── 카드 격자 ───────────────────────────────────────────────── */
+.grid {
+  display: grid; gap: var(--gap);
+  /* auto-fill 이라야 카드가 1장일 때도 칸 크기가 그대로 유지되고
+   * 왼쪽에 붙습니다. auto-fit 은 빈 칸을 접어서 1장이 전체 폭이 됩니다 */
+  grid-template-columns: repeat(auto-fill, minmax(var(--cell), 1fr));
+  align-items: start;
+}
+
+.card {
+  display: flex; flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--round);
+  overflow: hidden; text-decoration: none;
+  transition: border-color .18s, transform .18s;
+}
+.card:hover { border-color: var(--signal); transform: translateY(-2px); }
+.card:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+/* 비율은 이미지 자신이 지킵니다.
+ * 칸에만 aspect-ratio 를 걸면 세로 플렉스 안에서 min-height:auto 가
+ * 이미지 원래 높이를 최소값으로 잡아 비율이 무시됩니다 */
+.card.wide { grid-column: span 2; }
+.card.wide .shot, .card.wide .shot img { aspect-ratio: 16 / 9; }
+.card.wide h3 { font-size: 1.25rem; }
+
+.card .shot {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.card .shot img {
+  display: block;
+  width: 100%; height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: var(--fit, cover);
+  object-position: top;   /* UI 화면은 위쪽이 정보가 많습니다 */
+}
+.card .meta { padding: 14px 16px 16px; }
+.card h3 {
+  margin: 0; font-family: var(--serif);
+  font-size: 1rem; font-weight: 600; letter-spacing: -.01em;
+}
+.card .who { margin: 4px 0 0; font-size: .84rem; color: var(--graphite); }
+.card .tags { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.card .tags span {
+  font-size: .72rem; color: var(--graphite);
+  border: 1px solid var(--rule); border-radius: 999px;
+  padding: 1px 8px;
+}
+
+/* ── 구역 ────────────────────────────────────────────────────── */
+.band { padding: 46px 0 0; }
+.band > h2 {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--serif); font-size: 1.5rem;
+  font-weight: 700; letter-spacing: -.01em; margin: 0 0 6px;
+}
+.band > h2::before {
+  content: ''; flex: none;
+  width: 13px; height: 30px;
+  border-left: 2px solid var(--signal);
+  background: repeating-linear-gradient(
+    to bottom, var(--rule) 0 1.5px, transparent 1.5px 7px
+  );
+}
+.band > .note { padding-left: 25px; }
+.band > .note { margin: 0 0 22px; color: var(--graphite); font-size: .92rem; }
+
+/* ── 작업 페이지 ─────────────────────────────────────────────── */
+.work { padding: 56px 0 0; }
+.work h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 1.2rem + 2.2vw, 2.6rem);
+  font-weight: 700; line-height: 1.3; letter-spacing: -.02em;
+  margin: 0 0 12px;
+}
+.facts {
+  display: flex; flex-wrap: wrap; gap: 6px 20px;
+  margin: 0 0 34px; padding: 0; list-style: none;
+  font-size: .88rem; color: var(--graphite);
+}
+.facts b { font-weight: 600; color: var(--ink); }
+
+.prose { max-width: 62ch; }
+.prose h2 {
+  font-family: var(--serif); font-size: 1.15rem; font-weight: 600;
+  margin: 44px 0 10px; padding-left: 12px;
+  border-left: 2px solid var(--signal);
+}
+.prose p { margin: 0 0 16px; }
+.prose :is(h2, p):first-child { margin-top: 0; }
+
+/* ── 행과 열 ────────────────────────────────────────────────── *
+ * 블록 하나가 행 하나입니다. 머리에서 고른 열 수만큼 균등 분할되고,
+ * 이미지 열은 몇 열을 차지할지 따로 정할 수 있습니다.
+ * 모바일에서는 전부 한 줄로 내려갑니다.
+ * -------------------------------------------------------------- */
+.row { margin: 30px 0; display: grid; gap: 18px; align-items: start; }
+.row.c1 { grid-template-columns: 1fr; }
+.row.c2 { grid-template-columns: 1fr 1fr; }
+.row.c3 { grid-template-columns: 1fr 1fr 1fr; }
+.row > .cell.prose { max-width: none; }
+/* 이미지는 열 밖으로 나가지 않습니다. 열 안에서 비율만 정합니다 */
+.row .fit { margin-inline: auto; }
+
+/* 지도는 4:3 고정. 열 폭이 달라져도 비율이 흔들리지 않습니다 */
+.map {
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.map iframe { width: 100%; height: 100%; border: 0; display: block; }
+.stage .row { margin: 0; }
+
+/* 격자 칸은 기본이 min-width:auto 라, 큰 이미지가 든 칸이 원본 크기만큼
+ * 벌어져 1fr 배분을 밀어냅니다. 0 으로 풀어야 열 수대로 나뉩니다 */
+.row > .cell { min-width: 0; }
+
+/* 대표 이미지와 「이 작업의 화면」이 쓰는 격자. 늘 4칸 기준 */
+.figs { margin: 30px 0; display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); }
+.figs > figure { grid-column: span 1; min-width: 0; }
+.figs.n1 > figure { grid-column: span 4; }
+.figs.n2 > figure { grid-column: span 2; }
+.figs.n3 > :first-child { grid-column: span 2; }
+
+/* ── 테두리 ───────────────────────────────────────────────────── *
+ * 전부 CSS 로 그립니다. 목업 이미지를 쓰면 기기 세대가 바뀔 때
+ * 통째로 낡고, 파일도 늘고, 크기마다 다시 만들어야 합니다.
+ * -------------------------------------------------------------- */
+.fr { position: relative; }
+.fr img { border: 0; border-radius: 0; }
+
+/* 테두리는 안쪽 여백으로만 만듭니다.
+ *
+ * 세 규칙을 지킵니다.
+ *  1. 여백은 네 방향이 같다 — 두께가 달라 보이지 않게
+ *  2. 바깥 R = 안쪽 R + 여백 — 두 곡선이 같은 중심을 갖게
+ *  3. 모서리는 img 가 아니라 감싸는 상자에 건다 — 가장자리가 깨끗하게
+ */
+.fr { position: relative; }
+.fr img { border: 0; border-radius: 0; display: block; width: 100%; }
+.fr-screen {
+  overflow: hidden;
+  transform: translateZ(0);   /* 곡선 가장자리 정리 */
+}
+
+.fr-phone {
+  --pad: 13px;
+  --inner: 17px;
+  max-width: 300px; margin-inline: auto;
+  background: #20262e;
+  padding: var(--pad);
+  border-radius: calc(var(--inner) + var(--pad));   /* 30px */
+}
+.fr-phone .fr-screen { border-radius: var(--inner); }
+.fr-phone::before,
+.fr-phone::after {
+  content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+  height: 3px; background: #39414b; border-radius: 2px; z-index: 1;
+}
+.fr-phone::before { top: 5px; width: 42px; }
+.fr-phone::after { bottom: 5px; width: 86px; }
+
+/* 장비 콘솔 — 그레이 하단 밴드에 물리 버튼 하나
+ *
+ * 밴드는 프레임 맨 끝까지 갑니다. 좌우 여백만큼 음수 마진으로 넓히고,
+ * 아래 여백은 아예 두지 않아 밴드가 프레임의 아랫변이 됩니다.
+ * 바깥 모서리는 overflow 로 잘라냅니다 — 밴드에 따로 R 을 주면 어긋납니다.
+ */
+.fr-console {
+  --pad: 13px;
+  --inner: 4px;
+  --chin: 46px;
+  background: #0d0e10;
+  padding: var(--pad) var(--pad) 0;
+  border-radius: calc(var(--inner) + var(--pad));   /* 17px */
+  overflow: hidden;
+}
+.fr-console .fr-screen { border-radius: var(--inner) var(--inner) 0 0; }
+.fr-console .fr-chin {
+  height: var(--chin);
+  margin-inline: calc(var(--pad) * -1);
+  background: #4f5052;
+  display: flex; align-items: center; justify-content: center;
+}
+.fr-console .fr-chin::after {
+  content: '';
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #0d0e10;
+}
+
+.fr-browser {
+  border: 1px solid #c9d0d8; border-radius: 10px;
+  overflow: hidden; background: var(--card);
+  box-shadow: 0 1px 2px rgba(22, 25, 29, .07);
+}
+.fr-bar {
+  display: flex; gap: 6px; align-items: center;
+  padding: 9px 12px; background: #eceef1; border-bottom: 1px solid #dae0e6;
+}
+.fr-bar span { width: 8px; height: 8px; border-radius: 50%; background: #c6ccd3; }
+
+figure { margin: 0; }
+figure img {
+  width: 100%; border-radius: 8px;
+  border: 1px solid var(--rule); background: var(--card);
+}
+figcaption { margin-top: 7px; font-size: .8rem; color: var(--graphite); }
+
+.files { margin: 34px 0 0; padding: 0; list-style: none; }
+.files a { font-size: .9rem; }
+
+@media (max-width: 720px) {
+  .card.wide { grid-column: span 1; }
+  .card.wide .shot, .card.wide .shot img { aspect-ratio: 4 / 3; }
+}
+
+@media (max-width: 640px) {
+  .figs { grid-template-columns: 1fr; }
+  .figs > figure { grid-column: span 1; }
+  .row.c2, .row.c3 { grid-template-columns: 1fr; }
+  .stage { padding-block: 34px; margin-block: 26px; }
+  .hero { padding: 52px 0 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* ── 카테고리 내비 ─────────────────────────────────────────────
+ * 최상단 메뉴가 아니라 포트폴리오 안에서만 보입니다.
+ * 카테고리가 늘어나도 위쪽 메뉴가 길어지지 않습니다.
+ * -------------------------------------------------------------- */
+.catnav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 18px 0 6px; }
+.catnav a {
+  font-size: .92rem; color: var(--graphite); text-decoration: none;
+  padding-bottom: 3px; border-bottom: 1.5px solid transparent;
+}
+.catnav a:hover { color: var(--ink); }
+.catnav a[aria-current='page'] { color: var(--ink); border-bottom-color: var(--signal); }

@@ -1,0 +1,20 @@
+---
+const { p, wide = false } = Astro.props
+---
+<a class={wide ? 'card wide' : 'card'} href={p.href}>
+  <div class="shot">
+    {p.cover && (
+      <img src={p.cover.src} srcset={p.cover.srcset}
+           sizes={wide ? '(max-width: 720px) 100vw, 600px' : '(max-width: 640px) 100vw, 300px'}
+           width={p.cover.width} height={p.cover.height}
+           alt="" loading="lazy" decoding="async" />
+    )}
+  </div>
+  <div class="meta">
+    <h3>{p.title}</h3>
+    {p.client && <p class="who">{p.client}</p>}
+    {p.tags?.length > 0 && (
+      <div class="tags">{p.tags.map((t) => <span>{t}</span>)}</div>
+    )}
+  </div>
+</a>

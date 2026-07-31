@@ -1,0 +1,41 @@
+---
+import Figure from './Figure.astro'
+
+const { blocks = [] } = Astro.props
+
+/** 열 하나가 실제로 몇 px 로 보이는지 — 이건 화면의 몫 */
+const sizesFor = (cols, pct) =>
+  `(max-width: 640px) 100vw, ${Math.round((900 / cols) * (pct / 100))}px`
+
+/**
+ * 키 없이 쓰는 구글 지도 임베드.
+ * 주소 문자열을 그대로 넘기므로 좌표 변환이 필요 없고, 계정도 과금도 없습니다.
+ */
+const mapSrc = (addr, zoom) =>
+  `https://maps.google.com/maps?q=${encodeURIComponent(addr)}&z=${zoom}&hl=ko&output=embed`
+---
+{blocks.map((b) => {
+  const row = (
+    <div class={`row c${b.cols}`}>
+      {b.cells.map((c) => {
+        if (c.kind === 'text') return <div class="cell prose" set:html={c.html} />
+        if (c.kind === 'map') return (
+          <div class="cell">
+            <div class="map">
+              <iframe src={mapSrc(c.addr, c.zoom)} title={c.addr}
+                      loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+          </div>
+        )
+        return (
+          <div class="cell">
+            <div class="fit" style={c.pct < 100 ? `width:${c.pct}%` : undefined}>
+              <Figure img={c} sizes={sizesFor(b.cols, c.pct ?? 100)} />
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+  return b.stage ? <div class={`stage stage-${b.stage}`}>{row}</div> : row
+})}

@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro'
+import Card from '../components/Card.astro'
+import Blocks from '../components/Blocks.astro'
+import CatNav from '../components/CatNav.astro'
+import { getTopRoutes, getCategories, getSitePage } from '../lib/source.js'
+
+export function getStaticPaths() { return getTopRoutes() }
+
+const { slug } = Astro.params
+const { kind } = Astro.props
+const cat = kind === 'category' ? getCategories().find((c) => c.slug === slug) : null
+const page = kind === 'page' ? getSitePage(slug) : null
+---
+{cat && (
+  <Base title={cat.name} description={cat.description}>
+    <section class="work wrap">
+      <h1>{cat.name}</h1>
+      <CatNav current={cat.slug} />
+      {cat.description && <p class="lede">{cat.description}</p>}
+      <div class="grid" style="margin-top:30px">
+        {cat.projects.map((p) => <Card p={p} />)}
+      </div>
+    </section>
+  </Base>
+)}
+{page && (
+  <Base title={page.title}>
+    <section class="work wrap">
+      <h1>{page.title}</h1>
+      <Blocks blocks={page.blocks} />
+    </section>
+  </Base>
+)}

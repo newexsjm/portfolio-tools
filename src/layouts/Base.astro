@@ -1,0 +1,59 @@
+---
+import '../styles/site.css'
+import { getSite, getSitePages, PORTFOLIO } from '../lib/source.js'
+
+const { title, description, ogImage, noindex } = Astro.props
+const site = getSite()
+const pages = getSitePages()
+const here = decodeURIComponent(Astro.url.pathname)
+
+const full = title ? `${title} · ${site.title ?? ''}`.trim() : (site.title ?? '포트폴리오')
+const desc = description || site.description || ''
+const og = ogImage || site.ogImage
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{full}</title>
+  {desc && <meta name="description" content={desc} />}
+  <meta property="og:title" content={full} />
+  {desc && <meta property="og:description" content={desc} />}
+  <meta property="og:type" content="website" />
+  {og && <meta property="og:image" content={new URL(og, Astro.site)} />}
+  {noindex && <meta name="robots" content="noindex" />}
+  {site.favicon && <link rel="icon" href={site.favicon} />}
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/">{site.title ?? '포트폴리오'}</a>
+      <nav>
+        <a href={PORTFOLIO.href}
+           aria-current={here.startsWith('/portfolio') || here.startsWith('/work') ? 'page' : undefined}>{PORTFOLIO.label}</a>
+        {pages.map((p) => (
+          <a href={p.href} aria-current={here === `/${p.slug}` || here === `/${p.slug}/` ? 'page' : undefined}>{p.menu}</a>
+        ))}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <slot />
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      {site.contact?.email && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}
+      <div>© {new Date().getFullYear()} {site.title ?? ''}</div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+---
+import Base from './Base.astro'
+import { MENU } from './lines.js'
+import Sections from './Sections.astro'
+import CatNav from '../basic/CatNav.astro'
+import { getCategories } from '../../lib/source.js'
+---
+<Base title={MENU}>
+  <section class="work wrap">
+    <h1>{MENU}</h1>
+    <CatNav />
+  </section>
+  <Sections categories={getCategories()} />
+</Base>

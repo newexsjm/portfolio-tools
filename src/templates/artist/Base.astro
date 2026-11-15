@@ -1,0 +1,7 @@
+---
+/* 「기본」의 틀(머리 · 메뉴 · 푸터 · 카카오톡 단추)을 그대로 두르고, 한 점씩 놓는 규칙(artist.css)만 그 뒤에 얹습니다.
+ * import 차례가 곧 CSS 차례입니다 — 「기본」의 site.css 다음에 artist.css 가 와야 같은 이름의 규칙을 덮습니다 */
+import BasicBase from '../basic/Base.astro'
+import './artist.css'
+---
+<BasicBase {...Astro.props}><slot /></BasicBase>

@@ -1,0 +1,25 @@
+---
+/**
+ * 포트폴리오 열 하나 — 고른 분류의 상품 또는 메인 노출 그림(「추천 상품」)을 상품 칸으로.
+ * 무엇을 낼지는 source.js(portfolioCell)가 정하고, 여기는 모양만. 카테고리 거르기는 공용 Blocks.astro 의 스크립트가
+ * .pf · .pf-nav · .pf-item · data-cat 을 보고 칸에 hidden 을 겁니다 — 이름을 바꾸면 거르기가 말없이 안 듣습니다
+ */
+import Items from './Items.astro'
+import { item } from './lines.js'
+const { cell: c } = Astro.props
+const items = c.view === 'cards'
+  ? c.items.map((p) => ({ ...item(p), cat: p.cat }))
+  : c.items.map((img) => ({ href: img.href, img, title: img.title, price: img.price }))
+---
+<div class="cell pf">
+  {c.heading && <h2 class="pf-head">{c.heading}</h2>}
+  {c.nav.length > 0 && (
+    <nav class="catnav pf-nav">
+      <button type="button" class="on" data-cat="" aria-pressed="true">전체</button>
+      {c.nav.map((n) => (
+        <button type="button" data-cat={n.dir} aria-pressed="false">{n.name}</button>
+      ))}
+    </nav>
+  )}
+  <Items items={items} pf={true} names={c.showName} />
+</div>

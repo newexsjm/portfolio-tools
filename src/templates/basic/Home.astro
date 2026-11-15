@@ -1,0 +1,52 @@
+---
+import Base from './Base.astro'
+import Card from './Card.astro'
+import Blocks from '../../components/Blocks.astro'
+import Figure from '../../components/Figure.astro'
+import { getSite, getMainPage, getCategories } from '../../lib/source.js'
+
+const site = getSite()
+const main = getMainPage()
+const cats = getCategories()
+
+// 메인 페이지를 안 만들었을 때만 쓰이는 대체 화면입니다.
+// 대표작을 없앴으므로 그 자리는 최근 작업이 대신합니다 — 아래 카테고리
+// 목록과 겹치므로 앞의 몇 개만 냅니다
+const RECENT = 5
+const recent = cats.flatMap((c) => c.projects)
+  .sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
+  .slice(0, RECENT)
+---
+<Base>
+  {main ? (
+    <div class="wrap"><Blocks blocks={main.blocks} /></div>
+  ) : (
+    <>
+      {/* 메인 페이지를 만들지 않아도 첫 화면이 비어 보이지 않게,
+          사이트 이름·설명·소개 사진으로 프로필 한 덩어리를 대신 놓습니다.
+          모양은 기존 .hero 를 그대로 씁니다 */}
+      <section class="hero wrap">
+        {site.about?.image && (
+          <div style="max-width:140px;margin:0 0 20px">
+            <Figure img={site.about.image} sizes="140px" />
+          </div>
+        )}
+        <h1>{site.title || '작업 기록'}</h1>
+        {site.description && <p class="lede">{site.description}</p>}
+      </section>
+
+      {recent.length > 0 && (
+        <section class="band wrap">
+          <p class="eyebrow"><span class="tick"></span>최근 작업</p>
+          <div class="grid">{recent.map((p) => <Card p={p} />)}</div>
+        </section>
+      )}
+      {cats.map((c) => (
+        <section class="band wrap">
+          <h2>{c.name}</h2>
+          <div class="grid">{c.projects.map((p) => <Card p={p} />)}</div>
+        </section>
+      ))}
+    </>
+  )}
+</Base>

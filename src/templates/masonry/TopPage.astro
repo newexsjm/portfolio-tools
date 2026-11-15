@@ -1,0 +1,31 @@
+---
+import Base from './Base.astro'
+import Grid from './Grid.astro'
+import Blocks from '../../components/Blocks.astro'
+import CatNav from '../basic/CatNav.astro'
+import { getCategories, getSitePage } from '../../lib/source.js'
+import { tile } from './cards.js'
+
+// 주소(getStaticPaths)는 src/pages/[slug].astro 가 정하고, 여기는 그 쪽을 그리기만 합니다
+const { slug, kind } = Astro.props
+const cat = kind === 'category' ? getCategories().find((c) => c.slug === slug) : null
+const page = kind === 'page' ? getSitePage(slug) : null
+---
+{cat && (
+  <Base title={cat.name} description={cat.description}>
+    <section class="work wrap">
+      <h1>{cat.name}</h1>
+      <CatNav current={cat.slug} />
+      {cat.description && <p class="lede">{cat.description}</p>}
+      <Grid items={cat.projects.map(tile)} />
+    </section>
+  </Base>
+)}
+{page && (
+  <Base title={page.title}>
+    <section class="work wrap">
+      <h1>{page.title}</h1>
+      <Blocks blocks={page.blocks} />
+    </section>
+  </Base>
+)}

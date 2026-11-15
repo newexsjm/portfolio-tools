@@ -1,0 +1,24 @@
+---
+import Base from './Base.astro'
+import Card from './Card.astro'
+import CatNav from './CatNav.astro'
+import { getCategories } from '../../lib/source.js'
+
+const cats = getCategories()
+---
+<Base title="Portfolio">
+  <section class="work wrap">
+    <h1>Portfolio</h1>
+    <CatNav />
+  </section>
+
+  {/* 대표작 구역은 없앴습니다. 대표작은 카테고리가 아니라 고르기의 결과라,
+      블록의 포트폴리오 열에서 「대표작」을 골랐을 때만 나옵니다 */}
+  {cats.map((c) => (
+    <section class="band wrap">
+      <h2>{c.name}</h2>
+      {c.description && <p class="note">{c.description}</p>}
+      <div class="grid">{c.projects.map((p) => <Card p={p} />)}</div>
+    </section>
+  ))}
+</Base>

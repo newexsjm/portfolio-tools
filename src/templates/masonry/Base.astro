@@ -1,0 +1,7 @@
+---
+/* 「기본」의 틀(머리 · 메뉴 · 푸터 · 카카오톡 단추)을 그대로 두르고, 쌓기 규칙(masonry.css)만 그 뒤에 얹습니다.
+ * import 차례가 곧 CSS 차례입니다 — 「기본」의 site.css 다음에 masonry.css 가 와야 같은 이름의 규칙을 덮습니다 */
+import BasicBase from '../basic/Base.astro'
+import './masonry.css'
+---
+<BasicBase {...Astro.props}><slot /></BasicBase>

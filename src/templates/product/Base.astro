@@ -1,0 +1,9 @@
+---
+/* 「기본」의 틀(머리 · 메뉴 · 푸터 · 카카오톡 단추)을 그대로 두르고, 상품 규칙(product.css)만 그 뒤에 얹습니다.
+ * import 차례가 곧 CSS 차례입니다 — 「기본」의 site.css 다음에 product.css 가 와야 같은 이름의 규칙을 덮습니다.
+ * 위 메뉴의 포트폴리오 글은 「상품」 — 주소는 그대로 /portfolio(보낸 링크가 안 죽게) */
+import BasicBase from '../basic/Base.astro'
+import './product.css'
+import { MENU } from './lines.js'
+---
+<BasicBase {...Astro.props} menuLabel={MENU}><slot /></BasicBase>

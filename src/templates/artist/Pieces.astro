@@ -1,0 +1,52 @@
+---
+/**
+ * 그림을 한 점씩 세로로 — 그림 아래 한 줄(제목 · 그 옆 작은 글). 스크립트 없음.
+ *
+ * 그림 상자의 폭은 min(놓인 자리, 화면 높이의 상한 ÷ 비율, 그림의 폭) — 세로 그림이 화면 높이를 넘지 않게 줄이고,
+ * 작은 그림은 키우지 않고(흐려짐) 가운데 둡니다. 비율 --r(세로 ÷ 가로) · 폭 --w 는 여기서 그림마다 적어 둡니다(빌드 때 이미 아는 크기).
+ *
+ *   items  [{ href?, img: { src, srcset, width, height, alt }, title?, sub?, cat? }]
+ *   cap    세로 비율 상한. 넘는 그림(긴 캡처)은 위쪽만 보입니다. 0 이면 상한 없음 — 상세에서는 긴 캡처를
+ *          화면 높이로 줄이지 않고 놓인 폭 그대로 전부 보입니다(줄이면 손가락 굵기가 되어 아무것도 안 보임)
+ *   wide   true 면 글 폭(.wrap)을 넘어 더 넓게(artist.css 의 --art-wide)
+ *   lightbox  true 면 상세의 사진 영역 — 누르면 크게(Lightbox.astro 가 data-lightbox 안의 img 를 모음)
+ *   pf     블록의 포트폴리오 열 — 칸마다 .pf-item · data-cat 을 달아 공용 거르기 스크립트(Blocks.astro)가 봅니다
+ */
+const { items = [], cap = 2.5, wide = false, pf = false, lightbox = false } = Astro.props
+const LONG = 2.5   // 이보다 길면 「긴 캡처」 — 화면 높이 상한을 안 씀(cap 0 일 때)
+const sizes = wide ? '(max-width: 1240px) calc(100vw - 40px), 1200px' : '(max-width: 940px) calc(100vw - 40px), 900px'
+
+const shown = items.map((it) => {
+  const raw = it.img?.width > 0 && it.img?.height > 0 ? it.img.height / it.img.width : 0.75
+  const r = cap > 0 ? Math.min(raw, cap) : raw
+  return { ...it, r, cut: cap > 0 && raw > cap, free: cap === 0 && raw > LONG }
+})
+---
+{shown.length > 0 && (
+  <div class={wide ? 'art-list art-wide' : 'art-list'} data-lightbox={lightbox ? true : undefined}>
+    {shown.map((t) => {
+      const Tag = t.href ? 'a' : 'div'
+      return (
+        <div class={[pf && 'pf-item', 'art-piece', t.free && 'art-free'].filter(Boolean).join(' ')}
+                data-cat={pf ? t.cat : undefined} style={`--r:${t.r.toFixed(4)}${t.img?.width > 0 ? `;--w:${t.img.width}px` : ''}`}>
+          <Tag class="art-link" href={t.href}>
+            <span class="art-shot">
+              {t.img
+                ? <img src={t.img.src} srcset={t.img.srcset} sizes={sizes}
+                       width={t.img.width} height={t.img.height}
+                       alt={t.img.alt || t.title || ''} loading="lazy" decoding="async"
+                       class={t.cut ? 'art-cut' : undefined} />
+                : <span class="art-blank"></span>}
+            </span>
+            {(t.title || t.sub) && (
+              <span class="art-line">
+                {t.title && <b>{t.title}</b>}
+                {t.sub && <span>{t.sub}</span>}
+              </span>
+            )}
+          </Tag>
+        </div>
+      )
+    })}
+  </div>
+)}

@@ -1,0 +1,30 @@
+---
+/**
+ * 카카오톡 채널 1:1 채팅 단추 — 모든 쪽 오른쪽 아래에 떠 있음. 대화는 카카오가 맡고 여기는 링크 하나.
+ *
+ * 모양은 우리 그림(네모 말풍선 + 「카톡 문의」)과 템플릿 색입니다. 카카오 로고 · 노란색은 안 씁니다 —
+ * 카카오는 채널 채팅 단추를 SDK(바깥 스크립트)로만 내주고, SDK 밖에서 로고 · 색을 쓰는 공개 규칙이 없습니다
+ * (로그인 단추 가이드는 「고유한 정체성을 훼손하지 않도록」 정해진 모양만 허락). 2026-11-03 조사.
+ *
+ * 꾸밈은 이 단추를 그릴 때만 함께 나갑니다(is:inline). site.css 에 두면 꺼 둔 사이트의 CSS 도 바뀝니다.
+ *  - 자리는 화면 구석 16px, 휴대폰의 안전 영역(아이폰 홈 막대 등)이 있으면 그만큼 더 띄움
+ *  - 푸터 아래 여백을 단추 높이만큼 늘려 맨 끝까지 내렸을 때 마지막 줄이 단추에 안 가림
+ *  - 위의 상단 메뉴(z-index 20)보다 위, 인쇄에는 안 나옴
+ */
+const { href } = Astro.props
+---
+<style is:inline>
+.kchat{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right));bottom:max(16px,calc(env(safe-area-inset-bottom) + 10px));
+  display:inline-flex;align-items:center;gap:8px;padding:12px 18px 12px 15px;border-radius:999px;
+  background:var(--ink);color:var(--card);font:700 .9rem/1 var(--sans);text-decoration:none;
+  box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.kchat svg{width:19px;height:19px;flex:none}
+.kchat:hover{opacity:.88}
+.kchat:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.foot{padding-bottom:calc(60px + 56px)}
+@media print{.kchat{display:none}}
+</style>
+<a class="kchat" href={href} target="_blank" rel="noopener" aria-label="카카오톡 채널로 문의하기 (새 창)">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.5h14A2.5 2.5 0 0 1 21.5 6v9a2.5 2.5 0 0 1-2.5 2.5h-8.2l-4.6 3.4c-.5.4-1.2 0-1.2-.6v-2.8H5A2.5 2.5 0 0 1 2.5 15V6A2.5 2.5 0 0 1 5 3.5Z"/></svg>
+  <span>카톡 문의</span>
+</a>

@@ -1,0 +1,13 @@
+---
+/* 카테고리마다 구역 제목(「기본」의 .band) 아래 한 점씩. 목록 · 메인을 안 만들었을 때의 첫 화면이 함께 씁니다 */
+import Pieces from './Pieces.astro'
+import { piece } from './lines.js'
+const { categories = [] } = Astro.props
+---
+{categories.map((c) => (
+  <section class="band wrap">
+    <h2>{c.name}<span class="art-count">{c.projects.length}점</span></h2>
+    {c.description && <p class="note">{c.description}</p>}
+    <Pieces items={c.projects.map(piece)} wide={true} />
+  </section>
+))}

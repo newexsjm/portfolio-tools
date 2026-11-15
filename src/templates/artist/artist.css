@@ -1,0 +1,207 @@
+/* 「작가형」 템플릿 — 「기본」의 site.css 위에 얹는 것. 글꼴은 같은 Pretendard, 색 · 여백은 아래 「디자인 값」이 덮습니다 */
+
+/* ── 디자인 값 — A 흰 갤러리(2026-11-15 진만 고름) ──────────────────
+ * 여백이 주인공, 글은 작게. 색은 「기본」의 변수 이름 그대로 덮어 머리 · 꼬리 · 상세 머리까지 함께 따라옵니다.
+ * 강조색은 따로 없이 검정(--signal) — 고른 시안에 강조가 없음.
+ * 사이트 설정의 상단 메뉴 색(topbar.js 가 거는 --top-*)은 지금처럼 이것보다 앞섭니다.
+ * -------------------------------------------------------------- */
+:root {
+  --paper: #ffffff;      /* 바탕 */
+  --card: #ffffff;
+  --panel: #f3f3f3;      /* 그림이 오기 전 자리 */
+  --ink: #111111;        /* 글자 */
+  --graphite: #6b6b6b;   /* 회색 글(4.5:1 넘음) */
+  --rule: #e6e6e6;       /* 선 */
+  --signal: #111111;     /* 강조 = 검정 */
+
+  --art-h: 85vh;         /* 세로 그림의 높이 상한 */
+  --art-wide: 1200px;    /* 그림 폭 상한 · 머리 · 꼬리 폭 */
+  --art-gap: 120px;      /* 그림 사이 */
+}
+@supports (height: 1svh) { :root { --art-h: 85svh; } }   /* 휴대폰 주소창이 접혔다 펴져도 상한이 출렁이지 않게 */
+
+/* ── 글꼴 — 고르기 둘(site.json 의 font · index.js 의 meta.fonts, 2026-11-15 진만) ─────────────
+ * 기본 = 가는 고딕(Pretendard Light 300), serif = 가는 명조(마루부리 Light 300 · Regular 400). 파일은 템플릿들이 함께 쓰는 src/templates/_fonts/ —
+ * 이 CSS 가 부르므로 작가형을 고른 사이트의 _astro/ 에만 실리고(진만 사이트 · 다른 템플릿은 그대로), 손님 브라우저는 쓰는 글꼴만 받습니다.
+ * 굵기는 300(본문) · 400(제목 · 강조)만 — 굵게(700)는 이 템플릿에서 안 씀(마루부리는 700 파일이 없어 브라우저가 흉내 내면 뭉개짐).
+ * 허가: _fonts/OFL-Pretendard.txt · _fonts/OFL-MaruBuri.txt(둘 다 SIL OFL 1.1)
+ * -------------------------------------------------------------- */
+@font-face {
+  font-family: 'Pretendard'; font-style: normal; font-weight: 300; font-display: swap;
+  src: local('Pretendard Light'), url('../_fonts/Pretendard-Light.subset.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'MaruBuri'; font-style: normal; font-weight: 300; font-display: swap;
+  src: url('../_fonts/MaruBuri-Light.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'MaruBuri'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../_fonts/MaruBuri-Regular.woff2') format('woff2');
+}
+body { font-weight: 300; }
+.work h1, .hero h1, .band > h2, .pf-head, .prose h2, .prose h3, .prose b, .prose strong,
+.brand, .eyebrow, .workhead-top b, .art-line b, .top nav a[aria-current='page'] { font-weight: 400; }
+.work > h1, .hero h1 { font-weight: 300; }      /* 쪽 제목은 가늘고 크게 */
+.work > h1 { font-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem); }
+.brand { letter-spacing: .22em; }
+
+:root[data-font='serif'] { --sans: 'MaruBuri', 'Pretendard', serif; --serif: 'MaruBuri', 'Pretendard', serif; }
+[data-font='serif'] body { font-size: 17px; }
+/* 슬라이드 문구는 Pretendard 그대로 — scan 이 Pretendard 의 글자 폭으로 줄 폭을 재서 한 줄에 맞추므로(PROJECT 「슬라이드 장에 붙는 문구」), 다른 글꼴이면 넘치거나 덜 줄어듦 */
+[data-font='serif'] .slide-copy { font-family: 'Pretendard', 'Apple SD Gothic Neo', system-ui, sans-serif; }
+[data-font='serif'] .work > h1, [data-font='serif'] .hero h1 { font-weight: 400; }
+[data-font='serif'] .brand { font-size: 14px; letter-spacing: .16em; }
+[data-font='serif'] .top nav a, [data-font='serif'] .catnav a, [data-font='serif'] .catnav button { font-size: 15px; }
+[data-font='serif'] .art-line { font-size: 14px; }
+[data-font='serif'] .art-line b { font-size: 16px; }
+
+/* 머리 · 꼬리 — 그림과 같은 넓은 폭, 선 없이. 브랜드는 작게 자간을 벌려 */
+.top { border-bottom-color: var(--top-rule, transparent); }
+.top .wrap, .foot .wrap { width: min(100% - 40px, var(--art-wide)); }
+.top .wrap { padding: 32px 0; }
+.brand { font-size: 13px; letter-spacing: .18em; }
+.top nav { gap: 28px; }
+.top nav a { font-size: 13px; border-bottom: 0; padding-bottom: 0; }
+.foot { margin-top: 120px; }
+
+/* 쪽 제목 · 분류 · 구역 제목 */
+.work { padding-top: 72px; }
+.work h1 { font-size: clamp(1.875rem, 1.4rem + 1.4vw, 2.5rem); }
+.catnav { gap: 8px 24px; margin-top: 20px; }
+.catnav a, .catnav button { font-size: 14px; }
+.catnav a[aria-current='page'], .catnav button.on { border-bottom-width: 1px; }
+.band { padding-top: 96px; }
+.band > h2 { font-size: 20px; align-items: baseline; gap: 12px; margin-bottom: 0; }
+.band > h2::before { content: none; }          /* 「기본」의 눈금 장식은 안 씀 */
+.band > .note { padding-left: 0; margin-top: 6px; }
+.art-count { font-size: 13px; font-weight: 400; color: var(--graphite); }
+.tick { display: none; }                        /* 상세 머리의 눈금도 */
+.eyebrow { gap: 0; }
+
+/* 상세 머리 — 상자 없이 글만 */
+.workhead { background: none; border-radius: 0; padding: 0; margin-bottom: 8px; }
+
+/* ── 한 점씩 ──────────────────────────────────────────────────
+ * 그림 상자 폭 = min(놓인 자리, 화면 높이 상한 ÷ 비율, 그림의 폭) — 세로 그림이 화면 높이를 넘지 않게 줄이고 작은 그림은 안 키움.
+ * 비율 --r(세로 ÷ 가로) · 폭 --w 는 Pieces.astro 가 그림마다 적어 둡니다.
+ * -------------------------------------------------------------- */
+.art-list { display: flex; flex-direction: column; gap: var(--art-gap); margin: 40px 0 0; }
+/* 글 폭(.wrap · 900)을 넘어 더 넓게 — 넓힌 만큼 양옆으로 같이 빼서 가운데에 섭니다 */
+.art-wide {
+  width: min(100vw - 40px, var(--art-wide));
+  margin-inline: calc((100% - min(100vw - 40px, var(--art-wide))) / 2);
+}
+.art-piece { margin-inline: auto; width: min(100%, calc(var(--art-h) / var(--r)), var(--w, 100%)); }
+/* 상세의 긴 캡처 — 화면 높이로 줄이면 손가락 굵기가 되므로 놓인 폭 그대로 전부 */
+.art-piece.art-free { width: min(100%, var(--w, 100%)); }
+.art-piece[hidden] { display: none; }
+
+.art-link { display: block; color: inherit; text-decoration: none; }
+.art-shot { display: block; aspect-ratio: 1 / var(--r); overflow: hidden; background: var(--panel); }
+.art-shot img, .art-blank {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  border: 0; border-radius: 0; background: none;
+}
+/* 목록의 긴 캡처는 위쪽만 — 위쪽이 정보가 많습니다 */
+.art-shot img.art-cut { object-position: top; }
+
+/* 그림 아래 — 제목(굵게) 한 줄, 그 아래 연도 · 클라이언트 · 가격(회색). 그림 왼쪽 끝에 맞춤 */
+.art-line {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--graphite);
+}
+.art-line b { font-size: 15px; color: var(--ink); font-weight: 400; }
+a.art-link:hover .art-line b { text-decoration: underline; text-underline-offset: 3px; }
+a.art-link:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
+
+/* 구역(카테고리) 사이 */
+.band .art-list { margin-top: 40px; }
+.band + .band { padding-top: 120px; }
+/* 포트폴리오 열 안에서는 위쪽 여백을 제목 · 단추가 맡습니다 */
+.pf .art-list { margin-top: 24px; }
+/* 상세의 사진 영역 */
+.work .art-list { margin-top: 48px; }
+
+@media (max-width: 640px) {
+  :root { --art-gap: 64px; }
+  .top .wrap { padding: 22px 0; }
+  .top nav { gap: 18px; }
+  .work { padding-top: 40px; }
+  .band { padding-top: 56px; }
+  .band > h2 { font-size: 18px; }
+  .band + .band { padding-top: 72px; }
+  .band .art-list { margin-top: 24px; }
+  .art-line { margin-top: 10px; font-size: 12px; }
+  .art-line b { font-size: 14px; }
+  .foot { margin-top: 80px; }
+  [data-font='serif'] .art-line { font-size: 13px; }
+  [data-font='serif'] .art-line b { font-size: 15px; }
+}
+
+/* ── 분위기 B 어두운 전시실(look: dark) — 그림만 빛나게 ─────────────
+ * 이름은 index.js 의 meta.looks 와 같아야 합니다. Base 가 <html data-look="dark"> 를 붙입니다(scan 이 고른 것)
+ * -------------------------------------------------------------- */
+:root[data-look='dark'] {
+  --paper: #121212;
+  --card: #1a1a1a;
+  --panel: #1e1e1d;
+  --ink: #f2f2f0;
+  --graphite: #a3a39e;
+  --rule: #2c2c2a;
+  --signal: #c9a86a;     /* 놋쇠 */
+  --art-gap: 96px;
+}
+[data-look='dark'] .top { border-bottom-color: var(--top-rule, var(--rule)); }
+[data-look='dark'] .brand { font-size: 15px; letter-spacing: 0; }
+[data-look='dark'] .top nav a[aria-current='page'] { color: var(--top-fg, var(--signal)); }
+/* 쪽 제목 · 분류는 가운데, 제목은 크고 보통 굵기 */
+[data-look='dark'] .work > h1, [data-look='dark'] .work > .catnav, [data-look='dark'] .work > .lede { text-align: center; justify-content: center; }
+[data-look='dark'] .work > h1 { font-size: clamp(2.5rem, 1.6rem + 2.6vw, 3.5rem); font-weight: 400; }
+[data-look='dark'] .catnav a[aria-current='page'], [data-look='dark'] .catnav button.on { color: var(--signal); border-bottom-color: transparent; }
+/* 구역 제목 — 작은 놋쇠 글, 자간 넓게, 가운데 */
+[data-look='dark'] .band > h2 { justify-content: center; font-size: 13px; letter-spacing: .24em; color: var(--signal); }
+[data-look='dark'] .band > .note { text-align: center; }
+[data-look='dark'] .art-count { display: none; }
+/* 아래 줄 — 가운데, 제목은 보통 굵기 */
+[data-look='dark'] .art-line { align-items: center; text-align: center; margin-top: 18px; gap: 4px; }
+[data-look='dark'] .art-line b { font-size: 14px; font-weight: 400; }
+[data-look='dark'] .eyebrow { justify-content: flex-start; color: var(--signal); }
+
+/* ── 분위기 C 따뜻한 종이(look: paper) — 화첩처럼 ─────────────────── */
+:root[data-look='paper'] {
+  --paper: #f4efe6;
+  --card: #faf6ef;
+  --panel: #ebe4d8;
+  --ink: #2b2622;
+  --graphite: #74695d;
+  --rule: #ddd3c4;
+  --signal: #8a4b2f;     /* 테라코타 */
+  --art-wide: 1080px;
+  --measure: 1080px;     /* 쪽 제목 · 구역 제목도 그림과 같은 폭에 — 화첩의 한 판처럼 */
+  --art-gap: 88px;
+}
+[data-look='paper'] .brand { font-size: 18px; letter-spacing: 0; }
+[data-look='paper'] .top nav a { font-size: 14px; }
+[data-look='paper'] .top nav a[aria-current='page'] { color: var(--top-fg, var(--signal)); font-weight: 400; }
+[data-look='paper'] .work > h1 { font-size: clamp(1.625rem, 1.3rem + 1vw, 2rem); }
+/* 분류 — 다른 분위기처럼 글자 아래 밑줄(2026-11-15 진만 — 시안의 알약은 걷어 냄). 밑줄만 테라코타 */
+[data-look='paper'] .catnav a[aria-current='page'], [data-look='paper'] .catnav button.on { border-bottom-color: var(--signal); }
+/* 구역 제목 — 아래 가는 선, 점 수는 오른쪽 */
+[data-look='paper'] .band > h2 { justify-content: space-between; font-size: 22px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+/* 아래 줄 — 가는 선 위에 제목 왼쪽 · 연도 오른쪽 한 줄 */
+[data-look='paper'] .art-line {
+  flex-direction: row; justify-content: space-between; align-items: baseline; gap: 4px 16px;
+  margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 14px;
+}
+[data-look='paper'] .art-line b { font-size: 14px; }
+[data-look='paper'] .art-line span { color: var(--signal); text-align: right; }
+
+@media (max-width: 640px) {
+  :root[data-look='dark'] { --art-gap: 56px; }
+  :root[data-look='paper'] { --art-gap: 52px; }
+  [data-look='dark'] .art-line { margin-top: 12px; }
+  [data-look='paper'] .band > h2 { font-size: 19px; }
+  [data-look='paper'] .art-line { font-size: 13px; margin-top: 10px; padding-top: 8px; }
+  [data-look='paper'] .art-line b { font-size: 13px; }
+}

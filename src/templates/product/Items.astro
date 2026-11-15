@@ -1,0 +1,32 @@
+---
+/**
+ * 상품 칸의 격자 — 정사각 칸 안에 사진을 다 보이게(잘리지 않게 여백), 아래 상품명 · 가격. 태그는 사진 위 작은 표.
+ *   items  [{ href, img, title, price?, tags?, cat? }]
+ *   pf     블록의 포트폴리오 열 — 칸마다 .pf-item · data-cat 을 달아 공용 거르기 스크립트(Blocks.astro)가 봅니다
+ *   names  false 면 상품명 · 가격 줄 없이 사진만(포트폴리오 열의 「이름 보이기」를 끈 때)
+ */
+const { items = [], pf = false, names = true } = Astro.props
+---
+{items.length > 0 && (
+  <div class="pd-grid">
+    {items.map((it) => (
+      <a class={pf ? 'pd-item pf-item' : 'pd-item'} href={it.href} data-cat={pf ? it.cat : undefined}>
+        <span class="pd-shot">
+          {it.img && (
+            <img src={it.img.src} srcset={it.img.srcset}
+                 sizes="(max-width: 640px) 50vw, 300px"
+                 width={it.img.width} height={it.img.height}
+                 alt={it.img.alt || it.title || ''} loading="lazy" decoding="async" />
+          )}
+          {it.tags?.length > 0 && <span class="pd-tags">{it.tags.slice(0, 2).map((t) => <span>{t}</span>)}</span>}
+        </span>
+        {names && (it.title || it.price) && (
+          <span class="pd-meta">
+            {it.title && <span class="pd-name">{it.title}</span>}
+            {it.price && <span class="pd-price">{it.price}</span>}
+          </span>
+        )}
+      </a>
+    ))}
+  </div>
+)}

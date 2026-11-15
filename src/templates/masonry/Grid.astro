@@ -1,0 +1,64 @@
+---
+/**
+ * 엇갈려 쌓는 격자 하나. 바깥 부품 · 스크립트 없이 CSS 격자로만 쌓습니다(masonry.css 「쌓기」).
+ *
+ * 줄 하나의 높이를 「열 폭 ÷ N」으로 두고, 사진마다 차지할 줄 수(--s)를 빌드 때 비율로 계산해 넣습니다.
+ * 브라우저는 차례대로 놓으면서 가장 먼저 비는 열을 채우므로, 왼쪽 위부터 차례가 지켜지며 엇갈려 쌓입니다.
+ * 사진은 제 칸을 object-fit: cover 로 채웁니다 — 줄 수를 반올림한 만큼(줄 반 개 이하)만 잘립니다.
+ *
+ *   items  [{ href?, img: { src, srcset, width, height, alt }, title?, sub?, cat? }]
+ *   cap    세로 비율 상한(세로 ÷ 가로). 넘는 사진(긴 캡처)은 위쪽만 보입니다. 0 이면 상한 없음(상세의 사진 영역)
+ *   lightbox  true 면 상세의 사진 영역 — 누르면 크게(Lightbox.astro 가 data-lightbox 안의 img 를 모음)
+ *   pf     블록의 포트폴리오 열 — 칸마다 .pf-item · data-cat 을 달아 공용 거르기 스크립트(Blocks.astro)가 봅니다
+ */
+import { getSite } from '../../lib/source.js'
+const { items = [], cap = 2.5, pf = false, lightbox = false, sizes = '(max-width: 640px) 50vw, 300px' } = Astro.props
+
+// 줄 수 N · 틈 G 의 주인은 여기 하나 — 상자에 --mz-n · --mz-g 로 적어 masonry.css 가 그 값으로 줄 높이를 잽니다.
+// 분위기(site.json 의 look — index.js 의 meta.looks)마다 틈의 굵기가 달라 N 이 다릅니다: 틈 = 열 폭 ÷ N.
+//   기본(깨끗한 흰 판) 24 → 넓은 화면에서 틈 12px · 검은 벽(wall) 72 → 5px · 부드러운 작업실(studio) 18 → 19px
+// N 이 클수록 줄이 많아져 아래 LINES_MAX 에 일찍 닿습니다(검은 벽은 프로젝트 240개쯤부터 같은 비율 칸으로)
+const GRID = { wall: { N: 72, G: 1 }, studio: { N: 18, G: 1 } }
+const { N, G } = GRID[getSite().look] ?? { N: 24, G: 1 }
+// 격자 줄은 브라우저마다 적어도 1만 줄까지 받습니다(CSS Grid 규격). 좁은 화면의 2열에서 그 절반쯤을 넘을 양이면
+// 쌓지 않고 같은 비율의 칸으로 냅니다 — 넘치면 칸이 마지막 줄에 겹쳐 쌓여 화면이 깨집니다
+const LINES_MAX = 9000
+
+const ratioOf = (img) => {
+  const r = img?.width > 0 && img?.height > 0 ? img.height / img.width : 0.75
+  return cap > 0 ? Math.min(r, cap) : r
+}
+const tiles = items.map((it) => {
+  const r = ratioOf(it.img)
+  return { ...it, r, s: Math.max(1, Math.round(N * r)) + G, cut: cap > 0 && it.img && it.img.height / it.img.width > cap }
+})
+const sum = tiles.reduce((a, t) => a + t.s, 0)
+const flat = sum / 2 + Math.max(0, ...tiles.map((t) => t.s)) > LINES_MAX
+---
+{tiles.length > 0 && (
+  <div class="mz-box" style={`--mz-n:${N};--mz-g:${G}`} data-lightbox={lightbox ? true : undefined}>
+    <div class={flat ? 'mz mz-flat' : 'mz'}>
+      {tiles.map((t) => {
+        const Tag = t.href ? 'a' : 'div'
+        return (
+          <div class={pf ? 'mz-item pf-item' : 'mz-item'} data-cat={pf ? t.cat : undefined} style={`--s:${t.s};--r:${t.r.toFixed(4)}`}>
+            <Tag class="mz-in" href={t.href}>
+              {t.img
+                ? <img src={t.img.src} srcset={t.img.srcset} sizes={sizes}
+                       width={t.img.width} height={t.img.height}
+                       alt={t.img.alt || t.title || ''} loading="lazy" decoding="async"
+                       class={t.cut ? 'mz-cut' : undefined} />
+                : <span class="mz-blank"></span>}
+              {(t.title || t.sub) && (
+                <span class="mz-cap">
+                  {t.title && <span class="mz-title">{t.title}</span>}
+                  {t.sub && <span class="mz-sub">{t.sub}</span>}
+                </span>
+              )}
+            </Tag>
+          </div>
+        )
+      })}
+    </div>
+  </div>
+)}

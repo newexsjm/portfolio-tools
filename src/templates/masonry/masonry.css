@@ -1,0 +1,125 @@
+/* 「메이슨리」 템플릿 — 「기본」의 site.css 위에 얹는 것. 글꼴은 같은 Pretendard, 색 · 여백은 아래 「디자인 값」이 덮습니다 */
+
+/* ── 디자인 값 — 분위기 셋(2026-11-15 진만 — 셋 다). 이름은 index.js 의 meta.looks · Grid.astro 의 GRID 와 같아야 합니다 ──
+ * 기본 = A 깨끗한 흰 판. 색은 「기본」의 변수 이름 그대로 덮어 머리 · 꼬리 · 상세 머리까지 함께 따라옵니다.
+ * 사이트 설정의 상단 메뉴 색(topbar.js 가 거는 --top-*)은 지금처럼 이것보다 앞섭니다
+ * -------------------------------------------------------------- */
+:root {
+  --paper: #ffffff; --card: #ffffff; --panel: #f1f1f1;
+  --ink: #111111; --graphite: #6b6b6b; --rule: #e6e6e6; --signal: #111111;
+  --mz-round: 6px;
+}
+.catnav a[aria-current='page'], .catnav button.on { border-bottom-width: 1px; }
+.band > h2::before { content: none; }
+.band > .note { padding-left: 0; }
+
+/* B 검은 벽(look: wall) — 사진이 좁은 틈으로 붙은 벽. 넓은 폭 · 모서리 없음 · 가운데 제목 */
+:root[data-look='wall'] {
+  --paper: #0e0e0e; --card: #161616; --panel: #1b1b1b;
+  --ink: #f2f2f0; --graphite: #a3a39e; --rule: #262626; --signal: #ffffff;
+  --measure: 1200px; --mz-round: 0px;
+}
+[data-look='wall'] .top { border-bottom-color: var(--top-rule, transparent); }
+[data-look='wall'] .brand { font-size: 13px; letter-spacing: .2em; }
+[data-look='wall'] .work > h1, [data-look='wall'] .work > .catnav, [data-look='wall'] .work > .lede { text-align: center; justify-content: center; }
+[data-look='wall'] .work > h1 { font-size: clamp(2.4rem, 1.6rem + 2.4vw, 3.25rem); font-weight: 400; }
+[data-look='wall'] .catnav a[aria-current='page'], [data-look='wall'] .catnav button.on { color: var(--signal); border-bottom-color: transparent; }
+[data-look='wall'] .work .mz-box { margin-top: 48px; }
+
+/* C 부드러운 작업실(look: studio) — 둥근 칸과 이름표. 이름은 막 없이 흰 이름표 */
+:root[data-look='studio'] {
+  --paper: #efede8; --card: #f7f6f2; --panel: #e4e1da;
+  --ink: #23211e; --graphite: #6e6a63; --rule: #dcd8d0; --signal: #2f5d50;
+  --measure: 1080px; --mz-round: 14px;
+}
+[data-look='studio'] .top { border-bottom-color: var(--top-rule, transparent); }
+[data-look='studio'] .brand { font-size: 18px; }
+[data-look='studio'] .top nav a[aria-current='page'] { color: var(--top-fg, var(--signal)); font-weight: 700; border-bottom: 0; }
+
+/* ── 쌓기 ──────────────────────────────────────────────────────
+ * 줄 하나의 높이 u = 열 폭 ÷ N. 열 사이 틈과 위아래 틈은 둘 다 G 줄이라 어디서나 같습니다.
+ *   상자 폭 W = n·N·u + (n-1)·G·u  →  u = W ÷ (n·N + (n-1)·G)
+ * W 는 상자 폭(100cqw) — 블록의 2 · 3열 안에 든 포트폴리오 열도 제 폭으로 잽니다.
+ * 칸이 차지할 줄 수 --s 와 비율 --r 은 Grid.astro 가 사진마다 적어 둡니다.
+ * --mz-n · --mz-g 는 Grid.astro 가 상자마다 적어 둡니다(주인은 그쪽 하나 — 분위기마다 다름). 아래 값은 그것이 없을 때만.
+ * -------------------------------------------------------------- */
+.mz-box { --mz-n: 24; --mz-g: 1; --cols: 2; margin: 24px 0 0; }
+
+/* 담는 상자 폭을 못 재는 옛 브라우저 — 쌓지 않고, 칸마다 사진의 비율대로 줄을 맞춰 놓습니다(빈칸은 생겨도 겹치지 않음) */
+.mz { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 12px; align-items: start; }
+.mz-item { min-width: 0; }
+.mz-in { aspect-ratio: 1 / var(--r); }
+
+@supports (container-type: inline-size) {
+  .mz-box { container-type: inline-size; }
+  .mz:not(.mz-flat) {
+    --u: calc(100cqw / (var(--cols) * var(--mz-n) + (var(--cols) - 1) * var(--mz-g)));
+    grid-auto-rows: var(--u);
+    gap: 0 calc(var(--mz-g) * var(--u));
+    align-items: stretch;
+  }
+  /* 칸 아래쪽 G 줄은 비워 틈으로 — 사진은 나머지를 꽉 채움 */
+  .mz:not(.mz-flat) > .mz-item { grid-row: span var(--s); padding-bottom: calc(var(--mz-g) * var(--u)); }
+  .mz:not(.mz-flat) .mz-in { aspect-ratio: auto; height: 100%; }
+  /* 넓은 상자는 3열. 화면 폭이 아니라 상자 폭이라 블록의 좁은 열 안에서는 2열로 남습니다 */
+  @container (min-width: 800px) { .mz { --cols: 3; } }
+}
+@supports not (container-type: inline-size) {
+  @media (min-width: 840px) { .mz { --cols: 3; } }
+}
+
+/* 칸 하나 — 사진이 칸을 덮고, 이름은 사진 아래쪽에 겹쳐 얹습니다 */
+.mz-in {
+  position: relative; display: block; overflow: hidden;
+  border-radius: var(--mz-round); background: var(--panel);
+  color: #fff; text-decoration: none;
+}
+.mz-in img, .mz-blank {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  border: 0; border-radius: 0;
+}
+/* 긴 캡처는 위쪽이 정보가 많습니다 */
+.mz-in img.mz-cut { object-position: top; }
+a.mz-in:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+.mz-cap {
+  position: absolute; inset: auto 0 0 0;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 28px 12px 10px;
+  background: linear-gradient(to top, rgba(0, 0, 0, .62), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+.mz-title { font-size: .86rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.mz-sub { font-size: .76rem; line-height: 1.35; opacity: .9; overflow-wrap: anywhere; }
+a.mz-in img { transition: transform .3s; }
+a.mz-in:hover img { transform: scale(1.03); }
+
+/* 포트폴리오 열 안에서는 위쪽 여백을 제목 · 단추가 맡습니다 */
+.pf .mz-box { margin-top: 12px; }
+.pf .mz-item[hidden] { display: none; }
+
+/* 상세의 사진 영역 — 대표 그림은 「기본」처럼 크게, 나머지를 쌓습니다 */
+.work .mz-box { margin-top: 30px; }
+
+/* 분위기마다 이름 — 검은 벽은 옅은 막 위 작은 글(자간 넓게), 부드러운 작업실은 막 없이 왼쪽 아래 흰 이름표 */
+[data-look='wall'] .mz-cap { padding: 24px 14px 12px; background: linear-gradient(to top, rgba(0, 0, 0, .45), rgba(0, 0, 0, 0)); }
+[data-look='wall'] .mz-title { font-size: 12px; font-weight: 400; letter-spacing: .06em; }
+[data-look='studio'] .mz-cap {
+  inset: auto auto 12px 12px; max-width: calc(100% - 24px);
+  padding: 5px 11px; border-radius: 12px; background: rgba(255, 255, 255, .94); color: var(--ink);
+}
+[data-look='studio'] .mz-title { font-size: 12px; line-height: 1.4; }
+[data-look='studio'] .mz-sub { font-size: 11px; opacity: 1; color: var(--graphite); }
+[data-look='studio'] .catnav a[aria-current='page'], [data-look='studio'] .catnav button.on { border-bottom-color: var(--signal); }
+
+@media (max-width: 640px) {
+  .mz-cap { padding: 22px 8px 7px; }
+  .mz-title { font-size: .78rem; }
+  .mz-sub { font-size: .7rem; }
+  :root[data-look='studio'] { --mz-round: 12px; }
+  [data-look='wall'] .mz-cap { padding: 18px 8px 7px; }
+  [data-look='wall'] .mz-title { font-size: 11px; }
+  [data-look='studio'] .mz-cap { inset: auto auto 8px 8px; max-width: calc(100% - 16px); padding: 4px 9px; }
+  [data-look='studio'] .mz-title { font-size: 11px; }
+}

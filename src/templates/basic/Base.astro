@@ -1,0 +1,77 @@
+---
+import './site.css'
+import { getSite, getSitePages, PORTFOLIO } from '../../lib/source.js'
+import { topbarLook } from '../../lib/topbar.js'
+import KakaoChat from './KakaoChat.astro'
+
+// menuLabel — 위 메뉴의 포트폴리오 글. 다른 템플릿이 이 틀을 빌려 쓰며 바꿀 때만(상품 소개형 「상품」). 주소는 늘 PORTFOLIO.href
+const { title, description, ogImage, noindex, menuLabel } = Astro.props
+const site = getSite()
+const pages = getSitePages()
+const here = decodeURIComponent(Astro.url.pathname)
+
+const full = title ? `${title} · ${site.title ?? ''}`.trim() : (site.title ?? '포트폴리오')
+const desc = description || site.description || ''
+const og = ogImage || site.ogImage
+
+// data-look · data-font — 고른 템플릿의 분위기 · 글꼴(scan 이 고른 것 · 기본이면 없음). 그 템플릿의 CSS 가 :root[data-look=…] · [data-font=…] 로 갈아입습니다
+// 상단 메뉴의 색 · 선 · 로고는 템플릿과 무관한 판단이라 src/lib/topbar.js 하나가 정합니다
+const { sticky: topSticky, style: topStyle, logo } = topbarLook(site)
+---
+<!doctype html>
+<html lang="ko" data-look={site.look || undefined} data-font={site.font || undefined}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{full}</title>
+  {desc && <meta name="description" content={desc} />}
+  <meta property="og:title" content={full} />
+  {desc && <meta property="og:description" content={desc} />}
+  <meta property="og:type" content="website" />
+  {og && <meta property="og:image" content={new URL(og, Astro.site)} />}
+  {noindex && <meta name="robots" content="noindex" />}
+  {site.favicon && <link rel="icon" href={site.favicon} />}
+  {/* 글꼴은 저장소가 들고 다닙니다. 본문에 바로 쓰이는 Regular 만 미리 받습니다 —
+      Bold 까지 미리 받으면 첫 화면에 안 쓰이는 파일이 앞줄을 차지합니다 */}
+  <link rel="preload" href="/fonts/Pretendard-Regular.subset.woff2"
+        as="font" type="font/woff2" crossorigin />
+</head>
+<body>
+  <header class={topSticky ? 'top sticky' : 'top'} style={topStyle || undefined}>
+    <div class="wrap">
+      <a class="brand" href="/">
+        {logo
+          ? <img class="brand-logo" src={logo} alt={site.title ?? '포트폴리오'} />
+          : (site.title ?? '포트폴리오')}
+      </a>
+      <nav>
+        <a href={PORTFOLIO.href}
+           aria-current={here.startsWith('/portfolio') || here.startsWith('/work') ? 'page' : undefined}>{menuLabel || PORTFOLIO.label}</a>
+        {pages.map((p) => (
+          <a href={p.href} aria-current={here === `/${p.slug}` || here === `/${p.slug}/` ? 'page' : undefined}>{p.menu}</a>
+        ))}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <slot />
+  </main>
+
+  {/* 배경 단계는 행에 거는 것과 같은 클래스입니다. 푸터는 이미 화면 끝까지
+      깔려 있어 밖으로 넘기는 .stage 는 걸지 않고 색만 갈아입습니다 */}
+  <footer class={site.footerStage ? `foot stage-${site.footerStage}` : 'foot'}>
+    <div class="wrap">
+      {/* 사이트 설정에서 쓴 글. 비어 있으면 상자도 만들지 않습니다 —
+          빈 div 하나가 남으면 여백이 달라집니다.
+          새 창 여부는 source.js 가 주소를 보고 이미 정해서 넘겨줍니다 */}
+      {site.footer && <div class="foot-body prose" set:html={site.footer} />}
+      {site.contact?.email && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}
+      <div>© {new Date().getFullYear()} {site.title ?? ''}</div>
+    </div>
+  </footer>
+
+  {/* 카카오톡 채널 채팅 단추 — 사이트 설정에서 켰고 주소를 읽었을 때만. 끄면 이 자리에 아무것도 안 나와 쪽이 그대로입니다 */}
+  {site.chatUrl && <KakaoChat href={site.chatUrl} />}
+</body>
+</html>

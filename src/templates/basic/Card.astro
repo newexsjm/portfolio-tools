@@ -1,11 +1,11 @@
 ---
-const { p, wide = false } = Astro.props
+const { p } = Astro.props
 ---
-<a class={wide ? 'card wide' : 'card'} href={p.href}>
+<a class="card" href={p.href}>
   <div class="shot">
     {p.cover && (
       <img src={p.cover.src} srcset={p.cover.srcset}
-           sizes={wide ? '(max-width: 720px) 100vw, 600px' : '(max-width: 640px) 100vw, 300px'}
+           sizes="(max-width: 640px) 100vw, 300px"
            width={p.cover.width} height={p.cover.height}
            alt="" loading="lazy" decoding="async" />
     )}
@@ -13,6 +13,8 @@ const { p, wide = false } = Astro.props
   <div class="meta">
     <h3>{p.title}</h3>
     {p.client && <p class="who">{p.client}</p>}
+    {/* 가격 — 있을 때만. 꾸밈은 이 줄에만 붙여 둡니다(site.css 에 두면 가격이 없는 사이트의 CSS 도 바뀜) */}
+    {p.price && <p class="who price" style="color:var(--ink);font-weight:700">{p.price}</p>}
     {p.tags?.length > 0 && (
       <div class="tags">{p.tags.map((t) => <span>{t}</span>)}</div>
     )}

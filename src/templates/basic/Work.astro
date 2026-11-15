@@ -1,0 +1,71 @@
+---
+import Base from './Base.astro'
+import Blocks from '../../components/Blocks.astro'
+import Figure from '../../components/Figure.astro'
+import Lightbox from '../../components/Lightbox.astro'
+import { getWork } from '../../lib/source.js'
+
+// 주소(getStaticPaths)는 src/pages/work/[slug].astro 가 정하고, 여기는 그 쪽을 그리기만 합니다
+const w = getWork(Astro.props.slug)
+
+// 값이 없는 항목은 줄 자체를 내지 않습니다. 라벨만 남으면 빈칸처럼 보입니다
+const meta = [
+  ['사용기술', w.tech?.length ? w.tech.join(', ') : ''],
+  ['태그', w.tags?.length ? w.tags.join(', ') : ''],
+  ['홈페이지', w.site ?? ''],
+].filter(([, v]) => String(v).trim())
+---
+<Base title={w.title} noindex={w.unlisted}>
+  <article class="work wrap">
+    <p class="eyebrow"><span class="tick"></span>{w.category}</p>
+    <header class="workhead">
+      {(w.client || w.date) && (
+        <p class="workhead-top">
+          {w.client && <b>{w.client}</b>}
+          {w.date && <span>{w.date}</span>}
+        </p>
+      )}
+      <h1>{w.title}</h1>
+      {/* 가격 — 있을 때만, 제목 바로 아래. 꾸밈은 이 줄에만(site.css 를 안 바꾸려고) */}
+      {w.price && <p class="workhead-price" style="margin:8px 0 0;font-size:1.15rem;font-weight:700;color:var(--ink)">{w.price}</p>}
+      {w.summary && <p class="workhead-sum">{w.summary}</p>}
+      {meta.length > 0 && (
+        <ul class="workmeta">
+          {meta.map(([label, value]) => (
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>{label} - {label === '홈페이지'
+                ? <a href={value} target="_blank" rel="noopener">{value}</a>
+                : value}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    {/* 사진 영역 — 설명페이지가 있든 없든 같은 모양. 요약은 머리 상자에서 이미 보여줍니다 */}
+    {w.cover && <div class="figs n1" data-lightbox><Figure img={w.cover} /></div>}
+    {w.media.length > 1 && (
+      <div class={`figs n${Math.min(w.media.length - 1, 4)}`} data-lightbox>
+        {w.media.slice(1).map((img) => <Figure img={img} sizes="(max-width: 640px) 100vw, 440px" />)}
+      </div>
+    )}
+
+    {/* 상세 설명 — 사진 영역 아래, 블록이 있을 때만. 위에 제목 글은 안 붙입니다(블록 안의 글 칸이 제 제목을 가짐 — 「상세 설명」은 관리 화면의 말).
+        사진 영역과 떨어뜨리는 여백만 이 상자에 — site.css 를 안 바꿔 블록이 없는 쪽은 바이트까지 그대로 */}
+    {w.blocks.length > 0 && (
+      <section class="workdetail" style="margin-top:56px"><Blocks blocks={w.blocks} /></section>
+    )}
+
+    {/* 사진을 누르면 크게(라이트박스) — 사진 영역(data-lightbox)의 사진만. 사진이 없으면 아무것도 안 나감 */}
+    {(w.cover || w.media.length > 1) && <Lightbox />}
+
+    {w.attachments.length > 0 && (
+      <ul class="files">
+        {w.attachments.map((a) => (
+          <li><a href={a.href} download={a.name}>{a.name}</a></li>
+        ))}
+      </ul>
+    )}
+  </article>
+</Base>

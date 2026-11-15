@@ -1,0 +1,76 @@
+---
+import Base from './Base.astro'
+import Blocks from '../../components/Blocks.astro'
+import Lightbox from '../../components/Lightbox.astro'
+import { getWork, getSite } from '../../lib/source.js'
+
+// 주소(getStaticPaths)는 src/pages/work/[slug].astro 가 정하고, 여기는 그 쪽을 그리기만 합니다
+const w = getWork(Astro.props.slug)
+const site = getSite()
+
+// 「문의하기」가 갈 곳 — 사이트 설정의 연락처 중 채운 것만(새 칸 없음). 카카오톡 주소는 scan 이 읽어 둔 것(contactKakaoUrl).
+// 셋 다 비면 이 묶음이 통째로 없고, scan 이 그 까닭을 경고합니다
+const phone = String(site.contact?.phone ?? '').trim()
+const email = String(site.contact?.email ?? '').trim()
+const ask = [
+  site.contactKakaoUrl && { href: site.contactKakaoUrl, label: '카카오톡으로 문의', out: true },
+  phone && { href: `tel:${phone.replace(/[^\d+]/g, '')}`, label: `전화 ${phone}` },
+  email && { href: `mailto:${email}?subject=${encodeURIComponent(`[문의] ${w.title}`)}`, label: `메일 ${email}` },
+].filter(Boolean)
+// 판매처 — 프로젝트의 「홈페이지」 칸(스마트스토어 등). 「사용 기술」은 상품에 안 맞는 말이라 이 템플릿에서는 안 그립니다(관리 화면 그 칸에 안내)
+const shop = String(w.site ?? '').trim()
+const photos = [w.cover, ...w.media.slice(1)].filter(Boolean)
+---
+<Base title={w.title} noindex={w.unlisted}>
+  <article class="work wrap">
+    <div class="pd-top">
+      {/* 사진 — 목록과 같은 정사각 칸에 잘리지 않게. 대표는 크게, 나머지는 두 칸씩(product.css 「사진」) */}
+      <div class="pd-photos" data-lightbox>
+        {photos.map((img, i) => (
+          <figure class="pd-frame">
+            <span class="pd-frame-box">
+              <img src={img.src} srcset={img.srcset} sizes={i === 0 ? '(max-width: 800px) 100vw, 600px' : '(max-width: 800px) 50vw, 300px'}
+                   width={img.width} height={img.height} alt={img.alt || ''} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+            </span>
+            {img.caption && <figcaption>{img.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+
+      <div class="pd-info">
+        <p class="eyebrow"><span class="tick"></span><a href={w.categoryHref}>{w.category}</a></p>
+        <h1>{w.title}</h1>
+        {w.price && <p class="pd-info-price">{w.price}</p>}
+        {w.summary && <p class="pd-info-sum">{w.summary}</p>}
+        {w.tags?.length > 0 && <p class="pd-info-tags">{w.tags.map((t) => <span>{t}</span>)}</p>}
+
+        {(ask.length > 0 || shop) && (
+          <div class="pd-ask">
+            {ask.length > 0 && <p class="pd-ask-head">문의하기</p>}
+            {ask.map((a, i) => (
+              <a class={i === 0 ? 'pd-btn pd-btn-main' : 'pd-btn'} href={a.href}
+                 target={a.out ? '_blank' : undefined} rel={a.out ? 'noopener' : undefined}>{a.label}</a>
+            ))}
+            {shop && <a class={ask.length ? 'pd-btn pd-btn-shop' : 'pd-btn pd-btn-main'} href={shop} target="_blank" rel="noopener">판매처에서 보기</a>}
+          </div>
+        )}
+      </div>
+    </div>
+
+    {/* 상세 설명 — 블록이 있을 때만 */}
+    {w.blocks.length > 0 && (
+      <section class="workdetail" style="margin-top:56px"><Blocks blocks={w.blocks} /></section>
+    )}
+
+    {/* 사진을 누르면 크게(라이트박스) — 사진 영역(data-lightbox)의 사진만 */}
+    {photos.length > 0 && <Lightbox />}
+
+    {w.attachments.length > 0 && (
+      <ul class="files">
+        {w.attachments.map((a) => (
+          <li><a href={a.href} download={a.name}>{a.name}</a></li>
+        ))}
+      </ul>
+    )}
+  </article>
+</Base>

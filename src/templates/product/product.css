@@ -1,0 +1,111 @@
+/* 「상품 소개형」 템플릿 — 「기본」의 site.css 위에 얹는 것. 색 · 여백은 아래 「디자인 값」이 덮습니다 */
+
+/* ── 디자인 값 — A 깔끔한 진열대(2026-11-15 진만 — 분위기는 이것 하나) ─────────────────
+ * 흰 바탕, 상품이 잘 보이게. 색은 「기본」의 변수 이름 그대로 덮어 머리 · 꼬리 · 상세까지 함께 따라옵니다.
+ * 사이트 설정의 상단 메뉴 색(topbar.js 가 거는 --top-*)은 지금처럼 이것보다 앞섭니다
+ * -------------------------------------------------------------- */
+:root {
+  --paper: #ffffff; --card: #ffffff; --panel: #f5f5f3;
+  --ink: #111111; --graphite: #6b6b6b; --rule: #e8e8e8; --signal: #111111;
+  --measure: 1080px;     /* 상품 칸 3열이 넉넉하게 */
+  --pd-shot: #f5f5f3;    /* 사진 칸 바탕 — 사진을 잘리지 않게 담고 남는 자리 */
+}
+.brand { font-size: 17px; }
+.top nav a { font-size: 14px; }
+.top nav a:hover, .top nav a[aria-current='page'] { border-bottom-color: transparent; }
+.work > h1 { font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); }
+.catnav a[aria-current='page'], .catnav button.on { border-bottom-width: 1px; }
+.band > h2::before { content: none; }
+.band > .note { padding-left: 0; }
+
+/* ── 글꼴 — 고르기 둘(site.json 의 font · index.js 의 meta.fonts, 2026-11-15 진만) ─────────────
+ * 기본 = 고딕(「기본」의 Pretendard 400 · 700), serif = 명조(마루부리 Regular 400 · Bold 700).
+ * 마루부리 파일은 템플릿들이 함께 쓰는 src/templates/_fonts/ — 이 CSS 가 부르므로 상품 소개형 사이트의 _astro/ 에만 실리고,
+ * 손님 브라우저는 명조를 골랐을 때만 받습니다. 허가: _fonts/OFL-MaruBuri.txt(SIL OFL 1.1)
+ * -------------------------------------------------------------- */
+@font-face {
+  font-family: 'MaruBuri'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../_fonts/MaruBuri-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'MaruBuri'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../_fonts/MaruBuri-Bold.woff2') format('woff2');
+}
+:root[data-font='serif'] { --sans: 'MaruBuri', 'Pretendard', serif; --serif: 'MaruBuri', 'Pretendard', serif; }
+/* 슬라이드 문구는 Pretendard 그대로 — scan 이 Pretendard 의 글자 폭으로 줄 폭을 재서 한 줄에 맞추므로 */
+[data-font='serif'] .slide-copy { font-family: 'Pretendard', 'Apple SD Gothic Neo', system-ui, sans-serif; }
+
+/* ── 상품 칸 ────────────────────────────────────────────────────
+ * 넓으면 3열, 좁으면 2열 — 칸 최소폭 300px(놓인 자리의 절반보다 넓어지지 않게 · 1080 폭에서 3열). 블록의 좁은 열 안에서도 2열로 남습니다.
+ * 사진은 정사각 칸 안에 여백을 두고 다 보이게(잘리지 않게) — 상품은 잘리면 안 되는 경우가 많습니다.
+ * -------------------------------------------------------------- */
+.pd-grid {
+  display: grid; gap: 32px 20px; margin: 22px 0 0;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, calc(50% - 10px)), 1fr));
+}
+.pd-item { display: block; min-width: 0; color: inherit; text-decoration: none; }
+.pd-item[hidden] { display: none; }
+.pd-shot {
+  position: relative; display: block; aspect-ratio: 1;
+  padding: 7%; background: var(--pd-shot);
+  border: 1px solid var(--rule); border-radius: var(--round);
+  transition: border-color .18s;
+}
+.pd-shot img { width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 0; }
+a.pd-item:hover .pd-shot { border-color: var(--signal); }
+a.pd-item:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; border-radius: var(--round); }
+/* 태그 — 사진 위 작은 표(「신상품」 · 「한정」 같은 쓰임). 둘까지 */
+.pd-tags { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; flex-wrap: wrap; gap: 4px; }
+.pd-tags span {
+  font-size: .72rem; font-weight: 700; line-height: 1.5;
+  padding: 1px 7px; border-radius: 4px;
+  background: var(--ink); color: var(--paper);
+}
+.pd-meta { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; }
+.pd-name { font-size: .95rem; overflow-wrap: anywhere; }
+.pd-price { font-size: .95rem; font-weight: 700; }
+.pf .pd-grid { margin-top: 12px; }
+
+/* ── 상품 상세 — 왼쪽 사진 · 오른쪽 이름 · 가격 · 문의 ───────────── */
+.pd-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+/* 사진 — 정사각 칸에 잘리지 않게 담음(목록과 같은 칸). 대표는 크게, 나머지는 두 칸씩 */
+.pd-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pd-frame { margin: 0; min-width: 0; }
+.pd-frame:first-child { grid-column: span 2; }
+.pd-frame-box {
+  display: block; aspect-ratio: 1; padding: 7%; box-sizing: border-box;
+  background: var(--pd-shot); border: 1px solid var(--rule); border-radius: var(--round);
+}
+.pd-frame-box img { width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 0; background: none; }
+.pd-frame figcaption { margin-top: 6px; font-size: .8rem; color: var(--graphite); }
+.pd-info .eyebrow { gap: 0; margin-bottom: 8px; }
+.pd-info .eyebrow .tick { display: none; }      /* 「기본」의 눈금 장식은 안 씀 — 분류 이름만 작게 */
+.pd-info .eyebrow a { text-decoration: none; }
+.pd-info h1 { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem); margin: 0; }
+.pd-info-price { margin: 10px 0 0; font-size: 1.35rem; font-weight: 700; }
+.pd-info-sum { margin: 16px 0 0; color: var(--graphite); line-height: 1.7; }
+.pd-info-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; }
+.pd-info-tags span {
+  font-size: .76rem; color: var(--graphite);
+  border: 1px solid var(--rule); border-radius: 999px; padding: 1px 9px;
+}
+.pd-ask { display: grid; gap: 8px; margin: 28px 0 0; padding: 20px 0 0; border-top: 1px solid var(--rule); }
+.pd-ask-head { margin: 0 0 2px; font-size: .84rem; font-weight: 700; color: var(--graphite); }
+.pd-btn {
+  display: block; text-align: center; text-decoration: none;
+  padding: 12px 14px; border-radius: 8px;
+  border: 1px solid var(--rule); background: var(--card); color: var(--ink);
+  font-size: .95rem; overflow-wrap: anywhere;
+}
+.pd-btn:hover { border-color: var(--ink); }
+.pd-btn-main { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 700; }
+.pd-btn-main:hover { opacity: .88; }
+.pd-btn-shop { margin-top: 6px; }
+
+@media (max-width: 800px) {
+  .pd-top { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 640px) {
+  .pd-grid { gap: 22px 12px; }
+  .pd-name, .pd-price { font-size: .88rem; }
+}

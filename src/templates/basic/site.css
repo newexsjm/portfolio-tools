@@ -1,0 +1,671 @@
+/* ------------------------------------------------------------------ *
+ * 글꼴 — 저장소가 들고 다닙니다.
+ *
+ * CDN 을 부르지 않습니다. 런타임에 기대는 부품이 하나 늘면 그것이
+ * 언젠가 고장 납니다(빌드가 끝나면 파일 덩어리라는 원칙 그대로).
+ *
+ * Regular·Bold 둘만 넣습니다. Variable 은 파일 하나가 크고
+ * WebKit 에서 굵기가 어긋납니다.
+ * local() 을 먼저 두어 이미 깔린 사람은 내려받지 않습니다.
+ * 파일을 못 받아도 아래 시스템 글꼴로 그대로 읽힙니다.
+ * ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Pretendard Regular'), local('Pretendard'),
+       url('/fonts/Pretendard-Regular.subset.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Pretendard';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Pretendard Bold'),
+       url('/fonts/Pretendard-Bold.subset.woff2') format('woff2');
+}
+
+/* ------------------------------------------------------------------ *
+ * 카드형 템플릿
+ *
+ * 템플릿을 갈아끼울 때 건드리는 건 :root 의 값들입니다.
+ * 갤러리형·문서형은 이 블록만 바꿔 끼웁니다.
+ * ------------------------------------------------------------------ */
+
+:root {
+  /* 판형 */
+  --measure: 900px;      /* 본문 최대 폭 */
+  --cell: 180px;         /* 격자 칸 최소폭 */
+  --fit: cover;          /* 썸네일 채우기. contain 으로 바꾸면 안 자릅니다 */
+  --round: 12px;         /* 카드 모서리 */
+  --gap: 20px;
+
+  /* 색 — 진단장비 하우징의 차가운 흰색과 모니터 트레이스의 초록 */
+  --paper: #f7f8f9;
+  --panel: #ebedef;      /* 본문 위에 얹는 상자. --paper 보다 한 단 어둡게 */
+  --card: #ffffff;
+  --ink: #16191d;
+  --graphite: #5b6672;
+  --rule: #dfe3e7;
+  --signal: #0b6e5f;
+
+  /* 제목용. 남의 서버를 부르지 않으려고 본문과 같은 글꼴을 씁니다 —
+   * 변수는 남겨 둡니다. 없애면 이것을 쓰는 아홉 자리를 다 고쳐야 합니다 */
+  --serif: 'Pretendard', system-ui, sans-serif;
+  --sans: 'Pretendard', 'Apple SD Gothic Neo', system-ui, sans-serif;
+
+  --step: clamp(2.2rem, 1.2rem + 3.4vw, 3.6rem);
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  overflow-x: clip;   /* 화면 끝까지 깔리는 스테이지가 가로 스크롤을 만들지 않게 */
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  word-break: keep-all;       /* 한글 단어가 중간에서 안 끊기게 */
+  overflow-wrap: anywhere;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+
+.wrap { width: min(100% - 40px, var(--measure)); margin-inline: auto; }
+
+/* ── 눈금 ─────────────────────────────────────────────────────────
+ * 초음파 화면 가장자리의 깊이 눈금에서 가져왔습니다.
+ * 이 사이트에서 유일하게 장식적인 요소이고, 그래서 하나만 씁니다.
+ * ---------------------------------------------------------------- */
+.tick {
+  width: 13px;
+  height: 34px;
+  flex: none;
+  border-left: 2px solid var(--signal);
+  background: repeating-linear-gradient(
+    to bottom, var(--rule) 0 1.5px, transparent 1.5px 7px
+  );
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+  font-family: var(--serif);
+  font-size: .78rem;
+  /* 넣어둔 굵기는 400·700 둘뿐입니다. 600 으로 두면 어느 쪽으로 메울지
+   * 브라우저마다 달라져 화면이 갈립니다 */
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: var(--graphite);
+}
+
+/* ── 머리·꼬리 ───────────────────────────────────────────────── */
+/* 색은 사이트 설정에서 옵니다. 안 정했으면 변수가 아예 안 걸려서
+ * 아래 기본값(템플릿 색)이 그대로 쓰입니다 */
+.top {
+  /* 선도 배경을 따라갑니다. 색을 안 골랐으면 --top-rule 이 없어
+   * 지금 쓰던 --rule 그대로입니다 — 다른 자리의 --rule 은 건드리지 않습니다 */
+  border-bottom: 1px solid var(--top-rule, var(--rule));
+  background: var(--top-bg, var(--paper));
+  color: var(--top-fg, inherit);
+}
+/* 자리를 비우지 않고 붙어 있습니다(fixed 가 아니라 sticky) —
+ * 그래서 껐을 때 본문이 메뉴 높이만큼 올라붙는 일이 없습니다 */
+.top.sticky { position: sticky; top: 0; z-index: 20; }
+.top .wrap {
+  display: flex; align-items: baseline; gap: 8px 22px;
+  flex-wrap: wrap; padding: 20px 0;
+}
+/* 글자 브랜드는 메뉴와 baseline 을 맞추는 게 맞지만, 로고는 글자가 아니라
+ * 상자입니다. baseline 에 맞추면 이미지 아래 여백만큼 위로 떠 보입니다.
+ * 로고가 있을 때만 줄 전체를 가운데로 맞춥니다 */
+.top .wrap:has(.brand-logo) { align-items: center; }
+.brand {
+  font-family: var(--serif); font-weight: 700;
+  font-size: 1rem; letter-spacing: -.01em; text-decoration: none;
+  margin-right: auto;
+}
+/* 로고를 넣으면 사이트 이름 대신 이것이 나옵니다.
+ * 높이만 잡고 폭은 비율대로 둡니다 — 가로로 긴 로고도 안 찌그러지게 */
+.brand-logo { height: 26px; width: auto; display: block; }
+.top nav { display: flex; gap: 18px; flex-wrap: wrap; }
+/* 로고 글자와 메뉴 글자는 같은 색을 씁니다. 누르는 중·현재 위치는
+ * 그 색의 투명도로만 가릅니다 — 색을 하나 더 만들면 고를 것이 늘어납니다 */
+.top nav a {
+  font-size: .9rem; color: var(--top-fg, var(--graphite));
+  opacity: var(--top-dim, 1);
+  text-decoration: none; padding-bottom: 2px;
+  border-bottom: 1.5px solid transparent;
+}
+.top nav a:hover, .top nav a[aria-current='page'] {
+  color: var(--top-fg, var(--ink)); opacity: 1;
+  border-bottom-color: var(--top-fg, var(--signal));
+}
+
+.foot {
+  margin-top: 90px; padding: 34px 0 60px;
+  border-top: 1px solid var(--rule);
+  font-size: .85rem; color: var(--graphite);
+}
+.foot a { text-decoration-color: var(--rule); }
+/* 푸터 본문. 서식은 글 열과 같은 .prose 를 그대로 쓰고 여기서는 자리만 잡습니다.
+ * 색·크기를 따로 주지 않아 .foot 의 것을 물려받습니다 — 푸터 전용 색은 없습니다.
+ * 긴 주소는 통째로 한 낱말이라 좁은 화면에서 상자를 넘습니다. 그래서 끊습니다 */
+.foot-body { margin: 0 0 18px; overflow-wrap: anywhere; }
+.foot-body > :last-child { margin-bottom: 0; }
+
+/* ── 홈 머리말 ───────────────────────────────────────────────── */
+.hero { padding: 80px 0 64px; }
+.hero h1 {
+  font-family: var(--serif);
+  font-size: var(--step);
+  font-weight: 700; line-height: 1.25; letter-spacing: -.02em;
+  margin: 0; max-width: 20ch;
+}
+.hero .lede {
+  margin: 22px 0 0; max-width: 46ch;
+  font-size: 1.05rem; color: var(--graphite);
+}
+
+/* ── 카드 격자 ───────────────────────────────────────────────── */
+.grid {
+  display: grid; gap: var(--gap);
+  /* auto-fill 이라야 카드가 1장일 때도 칸 크기가 그대로 유지되고
+   * 왼쪽에 붙습니다. auto-fit 은 빈 칸을 접어서 1장이 전체 폭이 됩니다 */
+  grid-template-columns: repeat(auto-fill, minmax(var(--cell), 1fr));
+  align-items: start;
+}
+
+.card {
+  display: flex; flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--round);
+  overflow: hidden; text-decoration: none;
+  transition: border-color .18s, transform .18s;
+}
+.card:hover { border-color: var(--signal); transform: translateY(-2px); }
+.card:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+.card .shot {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.card .shot img {
+  display: block;
+  width: 100%; height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: var(--fit, cover);
+  object-position: top;   /* UI 화면은 위쪽이 정보가 많습니다 */
+}
+.card .meta { padding: 14px 16px 16px; }
+.card h3 {
+  margin: 0; font-family: var(--serif);
+  font-size: 1rem; font-weight: 700; letter-spacing: -.01em;   /* 600 은 안 넣었습니다 */
+}
+.card .who { margin: 4px 0 0; font-size: .84rem; color: var(--graphite); }
+.card .tags { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.card .tags span {
+  font-size: .72rem; color: var(--graphite);
+  border: 1px solid var(--rule); border-radius: 999px;
+  padding: 1px 8px;
+}
+
+/* ── 구역 ────────────────────────────────────────────────────── */
+.band { padding: 46px 0 0; }
+.band > h2 {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--serif); font-size: 1.5rem;
+  font-weight: 700; letter-spacing: -.01em; margin: 0 0 6px;
+}
+.band > h2::before {
+  content: ''; flex: none;
+  width: 13px; height: 30px;
+  border-left: 2px solid var(--signal);
+  background: repeating-linear-gradient(
+    to bottom, var(--rule) 0 1.5px, transparent 1.5px 7px
+  );
+}
+.band > .note { padding-left: 25px; }
+.band > .note { margin: 0 0 22px; color: var(--graphite); font-size: .92rem; }
+
+/* ── 작업 페이지 ─────────────────────────────────────────────── */
+.work { padding: 56px 0 0; }
+
+/* ── 작업 머리 ────────────────────────────────────────────────────
+ * 클라이언트·연월 / 제목 / 요약 / 메타를 상자 하나로 묶습니다.
+ * 설명페이지와 기본 상세가 같은 것을 씁니다 — 둘의 머리가 달라지면
+ * 같은 작업인데 다른 페이지처럼 보입니다.
+ * ---------------------------------------------------------------- */
+.workhead {
+  background: var(--panel);
+  border-radius: var(--round);
+  padding: 28px 32px 30px;
+  margin: 0 0 34px;
+}
+.workhead-top {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+  margin: 0 0 10px;
+  font-size: .82rem; color: var(--graphite);
+}
+.workhead-top b { font-weight: 700; color: var(--ink); }
+.work h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 1.2rem + 2.2vw, 2.6rem);
+  font-weight: 700; line-height: 1.3; letter-spacing: -.02em;
+  margin: 0 0 12px;
+}
+.workhead-sum {
+  margin: 0;
+  max-width: 62ch;
+  font-size: .95rem; line-height: 1.65; color: var(--graphite);
+}
+.workmeta {
+  margin: 22px 0 0; padding: 0; list-style: none;
+  display: grid; gap: 8px;
+  font-size: .88rem; color: var(--graphite);
+}
+.workmeta li { display: flex; align-items: center; gap: 10px; }
+/* 체크는 값이 채워졌다는 표시입니다. 빈 항목은 애초에 줄이 없습니다 */
+.workmeta svg { width: 15px; height: 15px; flex: none; color: var(--signal); }
+.workmeta a { color: inherit; }
+
+.prose { max-width: 62ch; }
+.prose h2 {
+  font-family: var(--serif); font-size: 1.15rem; font-weight: 700;   /* 600 은 안 넣었습니다 */
+  margin: 44px 0 10px; padding-left: 12px;
+  border-left: 2px solid var(--signal);
+}
+/* 한 단계 아래. 모양은 위와 같은 결이고 크기·여백만 줄입니다.
+ * 세로선 색까지 같으면 둘이 같은 단계로 읽혀 나눈 뜻이 없어집니다 —
+ * 초록(--signal)은 구역이 시작한다는 표시라 제목에만 두고,
+ * 여기는 글자색 계열의 회색으로 한 칸 내립니다.
+ * 크기 1rem 은 관리 화면의 .rt h3 (16px) 와 같은 값입니다.
+ * 둘이 어긋나면 편집기에서 고른 것과 나가는 것이 달라집니다 */
+.prose h3 {
+  font-family: var(--serif); font-size: 1rem; font-weight: 700;
+  margin: 30px 0 8px; padding-left: 12px;
+  border-left: 2px solid var(--graphite);
+}
+.prose p { margin: 0 0 16px; }
+.prose :is(h2, h3, p):first-child { margin-top: 0; }
+
+/* ── 행과 열 ────────────────────────────────────────────────── *
+ * 블록 하나가 행 하나입니다. 머리에서 고른 열 수만큼 균등 분할되고,
+ * 이미지 열은 몇 열을 차지할지 따로 정할 수 있습니다.
+ * 모바일에서는 전부 한 줄로 내려갑니다.
+ * -------------------------------------------------------------- */
+.row { margin: 30px 0; display: grid; gap: 18px; align-items: start; }
+.row.c1 { grid-template-columns: 1fr; }
+.row.c2 { grid-template-columns: 1fr 1fr; }
+.row.c3 { grid-template-columns: 1fr 1fr 1fr; }
+.row > .cell.prose { max-width: none; }
+/* 이미지는 열 밖으로 나가지 않습니다. 열 안에서 비율만 정합니다 */
+.row .fit { margin-inline: auto; }
+
+/* 지도는 4:3 고정. 열 폭이 달라져도 비율이 흔들리지 않습니다 */
+.map {
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--paper);
+}
+.map iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* ── 슬라이드쇼 ───────────────────────────────────────────────────
+ * 높이는 --slide-h 로 고정하고 폭만 늘어납니다. 장마다 비율이 달라도
+ * 넘어갈 때 상자가 들썩이지 않아야 합니다.
+ * 첫 장의 .on 은 서버에서 박아 두므로 스크립트가 막혀도 한 장은 보입니다.
+ * ---------------------------------------------------------------- */
+.slides {
+  position: relative;
+  margin-inline: auto;
+  margin-top: var(--slide-mt, 0);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--empty);
+}
+/* 위쪽 여백은 슬라이드가 직접 정합니다. 행이 30px 을 먼저 주면
+ * 「0 으로 두면 위에 붙는다」가 성립하지 않습니다 */
+.row:has(.slides) { margin-top: 0; }
+
+/* 화면 끝까지. body 에 overflow-x: clip 이 있어 가로 스크롤은 안 생깁니다.
+ * 끝에 닿은 모서리를 둥글게 두면 잘려서 흠집처럼 보이므로 각지게 둡니다 */
+.slides.full {
+  width: 100vw;
+  max-width: none;
+  margin-left: calc(50% - 50vw);
+  border-radius: 0;
+}
+.slides-track { position: relative; height: var(--slide-h, 420px); }
+/* 장 하나가 그림 + 문구 한 덩어리입니다. 넘어가는 것은 그림이 아니라 장이라,
+ * 문구가 자기 그림과 함께 사라집니다 — 다음 그림 위에 남지 않습니다 */
+.slide {
+  position: absolute; inset: 0;
+  opacity: 0; transition: opacity .45s ease;
+}
+.slide.on { opacity: 1; }
+.slide > img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+}
+/* 표지 그림 위에 덮습니다. 영상이 안 붙거나 못 뜨면 그 그림이 그대로 남습니다 */
+.slide-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  border: 0; background: none;
+}
+
+/* 얹히는 글. 자리 아홉을 격자 한 칸으로 잡고, 문구 둘과 버튼은
+ * 한 덩어리로 같이 움직입니다.
+ *
+ * 크기를 안 정했을 때 나오는 값은 문구1 40px · 문구2 20px · 버튼 16px 입니다.
+ * 관리 화면의 크기 칸이 안내글로 보이는 숫자와 같아야 합니다.
+ *
+ * 좌우 여백 56px 은 좌우 버튼(12+36)을, 아래 44px 은 인디케이터를 비킵니다.
+ * pointer-events 를 꺼서 글 상자가 그 단추들을 덮지 않게 합니다 */
+.slide-copy {
+  position: absolute; inset: 0;
+  display: grid;
+  padding: 28px 56px 44px;
+  color: #fff;
+  pointer-events: none;
+  /* 밀기(x·y)의 한도를 이 상자 크기로 잽니다. 화면이 좁아져도
+   * 덩어리가 슬라이드 밖으로 나가지 않습니다. 문구를 줄여 맞추는 폭도 이 기준(Slideshow.astro 의 textStyles) */
+  container-type: size;
+  --slide-max: 680px;   /* 글 상자의 가장 넓은 폭 — .slide-box 와 문구 맞추기가 같이 씀 */
+}
+.slide-copy > * { pointer-events: auto; }
+/* 그늘(어두운 막)은 켠 장에만 — 장마다 켜고 끕니다(:shade). 값이 없는 옛 장은 문구가 있으면 켬 */
+.slide-copy.shade::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,.34), rgba(0,0,0,.12) 45%, rgba(0,0,0,.42));
+  pointer-events: none;
+}
+.slide-box {
+  position: relative;
+  display: flex; flex-direction: column; gap: 12px;
+  max-width: min(var(--slide-max), 100%);
+  align-items: var(--slide-ai, flex-start);
+  text-align: var(--slide-ta, left);
+}
+.at-top-left    { place-items: start  start;  }
+.at-top         { place-items: start  center; --slide-ai: center; --slide-ta: center; }
+.at-top-right   { place-items: start  end;    --slide-ai: flex-end; --slide-ta: right; }
+.at-mid-left    { place-items: center start;  }
+.at-mid         { place-items: center center; --slide-ai: center; --slide-ta: center; }
+.at-mid-right   { place-items: center end;    --slide-ai: flex-end; --slide-ta: right; }
+.at-bottom-left { place-items: end    start;  }
+.at-bottom      { place-items: end    center; --slide-ai: center; --slide-ta: center; }
+.at-bottom-right{ place-items: end    end;    --slide-ai: flex-end; --slide-ta: right; }
+
+.slide-text {
+  margin: 0;
+  font-family: var(--serif);
+  line-height: 1.3;
+  /* 넣은 줄바꿈만. 크기 · 굵기 · 글자 간격은 Slideshow.astro 가 장마다 걸어 한 줄에 맞춥니다.
+   * 바닥 크기에서도 넘칠 때만 여기서 줄이 바뀝니다 — 잘리는 것보다 낫습니다 */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.slide-text + .slide-text {
+  font-family: var(--sans);
+  line-height: 1.6;
+}
+.slide-btn {
+  display: inline-block;
+  padding: 10px 20px; border-radius: 999px;
+  background: #fff; color: #16191d;
+  font-size: 16px; font-weight: 700;   /* 600 은 안 넣었습니다 */
+  text-decoration: none;
+}
+.slide-btn:hover { opacity: .88; }
+
+.slides-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border: 0; padding: 0;
+  border-radius: 999px; background: rgba(20, 20, 18, .42); color: #fff;
+  cursor: pointer; opacity: 0; transition: opacity .15s, background .15s;
+}
+.slides:hover .slides-nav, .slides-nav:focus-visible { opacity: 1; }
+.slides-nav:hover { background: rgba(20, 20, 18, .68); }
+.slides-nav:disabled { opacity: .18; cursor: default; }
+.slides-nav.prev { left: 12px; }
+.slides-nav.next { right: 12px; }
+/* 화살표는 글자 대신 CSS 로 그립니다 — 글꼴에 따라 모양이 달라지지 않게 */
+.slides-nav::before {
+  content: ''; position: absolute; inset: 0; margin: auto;
+  width: 9px; height: 9px; border-top: 2px solid currentColor; border-right: 2px solid currentColor;
+}
+.slides-nav.prev::before { transform: translateX(2px) rotate(-135deg); }
+.slides-nav.next::before { transform: translateX(-2px) rotate(45deg); }
+
+.slides-dots {
+  position: absolute; left: 0; right: 0; bottom: 12px;
+  display: flex; justify-content: center; gap: 7px;
+}
+.slides-dots button {
+  width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, .5); cursor: pointer; transition: background .15s, transform .15s;
+}
+.slides-dots button.on { background: #fff; transform: scale(1.35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .slides-track img { transition: none; }
+}
+@media (max-width: 640px) {
+  .slides-nav { opacity: 1; width: 32px; height: 32px; }
+}
+/* ── 배경 단계 ────────────────────────────────────────────────── *
+ * 색만 정합니다. 어디에 깔리는지는 쓰는 쪽이 정합니다 —
+ * 행은 아래 .stage 가 화면 끝까지 넘기고, 푸터는 이미 끝까지 깔려 있어
+ * 색만 갈아입습니다.
+ *
+ * 배경만 바꾸면 어두운 바탕에 어두운 글자가 남습니다. 변수를 덮어써야
+ * 안쪽의 캡션(--graphite)과 테두리(--rule)까지 함께 따라옵니다.
+ * 링크는 a { color: inherit } 이라 글자색을 그대로 따라갑니다 —
+ * 밖으로 나가는 링크도 같습니다. 단계마다 링크색을 따로 두지 않습니다.
+ *
+ * 배경색은 관리 화면의 STAGES 에 같은 값이 있습니다(고르개의 색 조각).
+ * 한쪽만 고치면 고를 때 보이는 색과 실제 색이 어긋납니다.
+ * -------------------------------------------------------------- */
+.stage-dark  { --ink: #f2f5f8; --graphite: #b3bfcb; --rule: rgba(255, 255, 255, .20); background: #1b2430; }
+.stage-ink   { --ink: #f2f3f5; --graphite: #aab1b9; --rule: rgba(255, 255, 255, .18); background: #16191d; }
+.stage-paper { background: #eceef1; }
+
+/* 행에 걸었을 때만 화면 끝까지 넘깁니다. .wrap 안에 있어도 넘긴 만큼
+ * 안쪽으로 다시 밀어 글은 제자리에 섭니다.
+ * body 의 overflow-x: clip 이 이때 생기는 가로 스크롤을 막습니다 */
+.stage {
+  color: var(--ink);
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  padding-block: 48px;
+  margin-block: 40px;
+}
+.stage .row { margin: 0; }
+
+/* 격자 칸은 기본이 min-width:auto 라, 큰 이미지가 든 칸이 원본 크기만큼
+ * 벌어져 1fr 배분을 밀어냅니다. 0 으로 풀어야 열 수대로 나뉩니다 */
+.row > .cell { min-width: 0; }
+
+/* 대표 이미지와 「이 작업의 화면」이 쓰는 격자. 늘 4칸 기준 */
+.figs { margin: 30px 0; display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); }
+.figs > figure { grid-column: span 1; min-width: 0; }
+.figs.n1 > figure { grid-column: span 4; }
+.figs.n2 > figure { grid-column: span 2; }
+.figs.n3 > :first-child { grid-column: span 2; }
+
+/* ── 테두리 ───────────────────────────────────────────────────── *
+ * 전부 CSS 로 그립니다. 목업 이미지를 쓰면 기기 세대가 바뀔 때
+ * 통째로 낡고, 파일도 늘고, 크기마다 다시 만들어야 합니다.
+ * -------------------------------------------------------------- */
+.fr { position: relative; }
+.fr img { border: 0; border-radius: 0; }
+
+/* 테두리는 안쪽 여백으로만 만듭니다.
+ *
+ * 세 규칙을 지킵니다.
+ *  1. 여백은 네 방향이 같다 — 두께가 달라 보이지 않게
+ *  2. 바깥 R = 안쪽 R + 여백 — 두 곡선이 같은 중심을 갖게
+ *  3. 모서리는 img 가 아니라 감싸는 상자에 건다 — 가장자리가 깨끗하게
+ */
+.fr { position: relative; }
+.fr img { border: 0; border-radius: 0; display: block; width: 100%; }
+.fr-screen {
+  overflow: hidden;
+  transform: translateZ(0);   /* 곡선 가장자리 정리 */
+}
+
+.fr-phone {
+  --pad: 13px;
+  --inner: 17px;
+  max-width: 300px; margin-inline: auto;
+  background: #20262e;
+  padding: var(--pad);
+  border-radius: calc(var(--inner) + var(--pad));   /* 30px */
+}
+.fr-phone .fr-screen { border-radius: var(--inner); }
+.fr-phone::before,
+.fr-phone::after {
+  content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+  height: 3px; background: #39414b; border-radius: 2px; z-index: 1;
+}
+.fr-phone::before { top: 5px; width: 42px; }
+.fr-phone::after { bottom: 5px; width: 86px; }
+
+/* 장비 콘솔 — 그레이 하단 밴드에 물리 버튼 하나
+ *
+ * 밴드는 프레임 맨 끝까지 갑니다. 좌우 여백만큼 음수 마진으로 넓히고,
+ * 아래 여백은 아예 두지 않아 밴드가 프레임의 아랫변이 됩니다.
+ * 바깥 모서리는 overflow 로 잘라냅니다 — 밴드에 따로 R 을 주면 어긋납니다.
+ */
+.fr-console {
+  --pad: 13px;
+  --inner: 4px;
+  --chin: 46px;
+  background: #0d0e10;
+  padding: var(--pad) var(--pad) 0;
+  border-radius: calc(var(--inner) + var(--pad));   /* 17px */
+  overflow: hidden;
+}
+.fr-console .fr-screen { border-radius: var(--inner) var(--inner) 0 0; }
+.fr-console .fr-chin {
+  height: var(--chin);
+  margin-inline: calc(var(--pad) * -1);
+  background: #4f5052;
+  display: flex; align-items: center; justify-content: center;
+}
+.fr-console .fr-chin::after {
+  content: '';
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #0d0e10;
+}
+
+.fr-browser {
+  border: 1px solid #c9d0d8; border-radius: 10px;
+  overflow: hidden; background: var(--card);
+  box-shadow: 0 1px 2px rgba(22, 25, 29, .07);
+}
+.fr-bar {
+  display: flex; gap: 6px; align-items: center;
+  padding: 9px 12px; background: #eceef1; border-bottom: 1px solid #dae0e6;
+}
+.fr-bar span { width: 8px; height: 8px; border-radius: 50%; background: #c6ccd3; }
+
+figure { margin: 0; }
+figure img {
+  width: 100%; border-radius: 8px;
+  border: 1px solid var(--rule); background: var(--card);
+}
+figcaption { margin-top: 7px; font-size: .8rem; color: var(--graphite); }
+
+.files { margin: 34px 0 0; padding: 0; list-style: none; }
+.files a { font-size: .9rem; }
+
+@media (max-width: 640px) {
+  .figs { grid-template-columns: 1fr; }
+  .figs > figure { grid-column: span 1; }
+  .row.c2, .row.c3 { grid-template-columns: 1fr; }
+  .stage { padding-block: 34px; margin-block: 26px; }
+  .hero { padding: 52px 0 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* ── 카테고리 내비 ─────────────────────────────────────────────
+ * 최상단 메뉴가 아니라 포트폴리오 안에서만 보입니다.
+ * 카테고리가 늘어나도 위쪽 메뉴가 길어지지 않습니다.
+ * -------------------------------------------------------------- */
+.catnav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 18px 0 6px; }
+.catnav a {
+  font-size: .92rem; color: var(--graphite); text-decoration: none;
+  padding-bottom: 3px; border-bottom: 1.5px solid transparent;
+}
+.catnav a:hover { color: var(--ink); }
+.catnav a[aria-current='page'] { color: var(--ink); border-bottom-color: var(--signal); }
+
+/* 블록 안의 내비게이션은 링크가 아니라 단추입니다 — 그 페이지 안에서
+ * 격자만 거르고 주소는 그대로 둡니다. 모양은 위와 같게 맞춥니다 */
+.catnav button {
+  font: inherit; font-size: .92rem; color: var(--graphite);
+  background: none; border: 0; cursor: pointer;
+  padding: 0 0 3px; border-bottom: 1.5px solid transparent;
+}
+.catnav button:hover { color: var(--ink); }
+.catnav button.on { color: var(--ink); border-bottom-color: var(--signal); }
+
+/* ── 포트폴리오 열 ─────────────────────────────────────────────
+ * 블록 안에 카드 격자나 그림 격자를 냅니다.
+ * -------------------------------------------------------------- */
+.pf .catnav { margin-top: 0; }
+/* 열 안에 든 격자입니다. 칸 최소폭을 그대로 두면 3열 행처럼 좁은 자리에서
+ * 칸이 열보다 넓어져 넘칩니다 */
+.pf .grid { grid-template-columns: repeat(auto-fill, minmax(min(var(--cell), 100%), 1fr)); }
+/* 격자 위 제목. 구역 제목과 같은 크기로 둡니다 —
+ * 블록으로 짠 화면에서도 「구역이 하나 시작한다」로 읽혀야 합니다 */
+.pf-head {
+  font-family: var(--serif); font-size: 1.5rem;
+  font-weight: 700; letter-spacing: -.01em; margin: 0 0 10px;
+}
+/* 카드 안의 줄 차례는 제목 → 클라이언트·연월 → 태그입니다.
+ * 목록 카드와 같은 값을 쓰므로 여백만 이어 맞춥니다 */
+.pf-item .card .who { margin-top: 5px; }
+/* 이름을 끄면 카드에 그림만 남습니다. 이때 그림 아래 선은
+ * 아무것도 나누지 않으므로 지웁니다 */
+.pf-item .card > .shot:last-child { border-bottom: 0; }
+/* 걸러진 칸. [hidden] 만으로도 사라지지만 격자 칸이라 못을 박아 둡니다 */
+.pf-item[hidden] { display: none; }
+/* 메인 노출 그림. 카드와 달리 이름·설명 줄이 없고 그림만 나가지만,
+ * 누르면 카드와 같이 그 프로젝트로 갑니다 */
+.pf-link { display: block; text-decoration: none; }
+/* 제목을 켰을 때만 나옵니다. 캡션만 한 크기로 두고 색만 본문색입니다 —
+ * 여기서는 그림이 주인공이고 이름은 확인용입니다 */
+.pf-title { margin: 7px 0 0; font-size: .84rem; color: var(--ink); }
+.pf-shot {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--round);
+  background: var(--paper);
+}
+.pf-shot img {
+  display: block;
+  width: 100%; height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: top;
+}

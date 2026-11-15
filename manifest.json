@@ -1,21 +1,11 @@
 {
-  "version": "2.8.0",
-  "notes": "연·월 입력 정규화 · 정보 패널 저장 경고 · 사이트 보기 버튼 분리 · 배포 주소",
+  "version": "2.11.0",
+  "notes": "새 템플릿 셋(메이슨리 · 작가형 · 상품 소개형) · 분위기 · 글꼴 고르기 · 상세 사진 크게 보기",
   "files": [
     {
       "path": "src/components/Blocks.astro",
-      "sha256": "4dfd418af35ecb46b664d4be23abee1d87b6c8695ed935237a4f0000eb78a662",
-      "size": 1392
-    },
-    {
-      "path": "src/components/Card.astro",
-      "sha256": "9f00075185acfe36433dbefcc133244920bcd4350b126656eab130767193f390",
-      "size": 626
-    },
-    {
-      "path": "src/components/CatNav.astro",
-      "sha256": "b473cfaf5c4af56c9de7a1fa9294759d1c53ea1372a88b4b5f4b74f48536c3ad",
-      "size": 413
+      "sha256": "883546317adfadfd8e9aa5ea5ace713c36eccf7abfbd7dd135cecef28463d0dd",
+      "size": 7426
     },
     {
       "path": "src/components/Figure.astro",
@@ -23,69 +13,354 @@
       "size": 1083
     },
     {
-      "path": "src/layouts/Base.astro",
-      "sha256": "870834989320c4a1378b1557fc586e06bd81f3926ba7a121aa381c24fe2496c1",
-      "size": 2222
+      "path": "src/components/Lightbox.astro",
+      "sha256": "0acf14124b8c305181803bc9e3e38b12ba993ac8d9d1d47303368d03c3e867ee",
+      "size": 10166
+    },
+    {
+      "path": "src/components/Slideshow.astro",
+      "sha256": "bc264e1af4b12766a3ab33c499946ac72fc94b3e2a1441024216a0d2d8a1a780",
+      "size": 7758
     },
     {
       "path": "src/lib/source.js",
-      "sha256": "ce71db97b7c280f1c8a92a4a8f9355ddcf3fca85717c1be89e3a5966dad6cdc0",
-      "size": 10303
+      "sha256": "8f26afd813e360de32ab02c8a4da4c662f1678fa3ffdf20da78468981dbdd92d",
+      "size": 22348
+    },
+    {
+      "path": "src/lib/topbar.js",
+      "sha256": "d3aa5df7428d58bec32834221ee527346e83ce51aa125c3655e0554dd8f27249",
+      "size": 3293
     },
     {
       "path": "src/pages/[slug].astro",
-      "sha256": "f6cc28c140c17305e955b54aff6bf9bde00de494cfdc7ed200c562e85c93f223",
-      "size": 1057
+      "sha256": "ffdc848ba074168d6794f89eb2ee081e6ff30ed52087aa65014d55f27e5c815f",
+      "size": 377
     },
     {
       "path": "src/pages/404.astro",
-      "sha256": "914107ebb85b932058e2d0aa82db7048ef62a5e598ed7362e19c243c0c1d64ba",
-      "size": 335
+      "sha256": "6f0ade1ef7c43c8d45e40d074b9d5c04b104fa482e28b072d1f1b4c23604f18e",
+      "size": 71
     },
     {
       "path": "src/pages/index.astro",
-      "sha256": "94c1911a45c537c74dbb9a6f42fcf5ce1cfdc1911de1bf57be91a0ca5caba543",
-      "size": 1227
+      "sha256": "dcc34b6e37ec2e6ed38d12835e85de79422f17a31406fb7b1486b09aae983d1a",
+      "size": 184
     },
     {
       "path": "src/pages/portfolio.astro",
-      "sha256": "40d7b29e2c404a338f7760e1b47a203553ed6a76f74067a391b7f12551fda718",
-      "size": 840
+      "sha256": "aed1e0d5c70e1b4ace08ded0bea395dad4e2a63a6332ce4001558624df4dc6f3",
+      "size": 81
     },
     {
       "path": "src/pages/work/[slug].astro",
-      "sha256": "acd1f56533444a73ece25f168e4db6cdd466c3cba53aee020f7f2c227e08b9f3",
-      "size": 2134
+      "sha256": "6ab867a6c1d59c68735d3f9034fef8d7a2429c769eac930a2071932548cec5cd",
+      "size": 204
     },
     {
-      "path": "src/styles/site.css",
-      "sha256": "138e52de44c70f18d8f89f8fa93b5d65efc882083394a40e70612e77bbe72627",
-      "size": 13636
+      "path": "src/templates/_fonts/MaruBuri-Bold.woff2",
+      "sha256": "2fddd698f58d6e105ae5b4273a72036ec646c7e5ff0b257288ee8ba62650bfac",
+      "size": 451596
+    },
+    {
+      "path": "src/templates/_fonts/MaruBuri-Light.woff2",
+      "sha256": "fd44a6c5aba3833158b85a08b9e47c7fc9f45c61b77e87c4839add8b9c4fafaa",
+      "size": 434944
+    },
+    {
+      "path": "src/templates/_fonts/MaruBuri-Regular.woff2",
+      "sha256": "4cf1341cf2f23fb3e263712dfde1d8f25eedcc328b696a2e5a2c8add55e5c17b",
+      "size": 433776
+    },
+    {
+      "path": "src/templates/_fonts/OFL-MaruBuri.txt",
+      "sha256": "1f79ab051cb1a2cad2d8189cbaf2ce78aecee710d08c751725fa3793685ae3cc",
+      "size": 4662
+    },
+    {
+      "path": "src/templates/_fonts/OFL-Pretendard.txt",
+      "sha256": "056102a1f3f27e8c6721a3645ed8ca348445a99625adf9b603224aaaa5120162",
+      "size": 4580
+    },
+    {
+      "path": "src/templates/_fonts/Pretendard-Light.subset.woff2",
+      "sha256": "5486efe3cef8e887da8af6c07b48b4a78e18afa63d00894fde383eda44103a0b",
+      "size": 267768
+    },
+    {
+      "path": "src/templates/artist/artist.css",
+      "sha256": "8b0d1b8620aed9fa6ac20e947385cc63b98aee0310549256332a1be97efa212a",
+      "size": 12226
+    },
+    {
+      "path": "src/templates/artist/Base.astro",
+      "sha256": "c537ba313558094a84669273e98a14c48d87429f5e34676de731fc5843eeeed4",
+      "size": 434
+    },
+    {
+      "path": "src/templates/artist/Home.astro",
+      "sha256": "8a306b6689ceeec4df1caeeef744e2c3bfc6e0973c396b5fbcd8a07bc336b43b",
+      "size": 984
+    },
+    {
+      "path": "src/templates/artist/index.js",
+      "sha256": "194473a0d26d899f5bac27ef64f39392693370dbc893de511c553f5e864cdb54",
+      "size": 2004
+    },
+    {
+      "path": "src/templates/artist/lines.js",
+      "sha256": "e01b5c68d4a2eea8aef6aa121a80641ddf4cab827241088383338fc22278962b",
+      "size": 328
+    },
+    {
+      "path": "src/templates/artist/NotFound.astro",
+      "sha256": "37ea8be50e55b5f829df399241504fbf27549970c582fd8ea2702f20285eb2aa",
+      "size": 326
+    },
+    {
+      "path": "src/templates/artist/Pieces.astro",
+      "sha256": "15e640aa459119fa4d90c40e547c25a8f6d67b13285334ddfc3478734738c039",
+      "size": 2953
+    },
+    {
+      "path": "src/templates/artist/PortfolioCell.astro",
+      "sha256": "2e3a1629a21672ea297da9d8124abd10dfa8b67ab480f1ebf0815163f0b95a86",
+      "size": 1165
+    },
+    {
+      "path": "src/templates/artist/PortfolioList.astro",
+      "sha256": "860afdb74e370c977f9b62ebc3a9fe5564bd5d90337efc7e82a5edc7e25ef815",
+      "size": 333
+    },
+    {
+      "path": "src/templates/artist/Sections.astro",
+      "sha256": "516902e45d82d3a48caf53bd95886aea5e94bfdcc4d49a1aa8da20a1199389d5",
+      "size": 538
+    },
+    {
+      "path": "src/templates/artist/TopPage.astro",
+      "sha256": "c64d30030488e2f48208a03e3d04f93b7144c5873e6033a161b2036c03d43b09",
+      "size": 1038
+    },
+    {
+      "path": "src/templates/artist/Work.astro",
+      "sha256": "f902d1f678fd6252ea879c817ad54268ba4633ba4a6b9f8990d6d0f8984e83d7",
+      "size": 2969
+    },
+    {
+      "path": "src/templates/basic/Base.astro",
+      "sha256": "2a2f9c4aa7a6b19a5905bde45460b0d44414e04e82f471e3500aaea217ceb883",
+      "size": 3892
+    },
+    {
+      "path": "src/templates/basic/Card.astro",
+      "sha256": "c749b1e17b1b555518a684a560e45e61319245dd429587877286298315155bfe",
+      "size": 782
+    },
+    {
+      "path": "src/templates/basic/CatNav.astro",
+      "sha256": "ddeb55572e77df3991e3f4a34b0ae5e9c73cf526435401273e28e5e65950371b",
+      "size": 416
+    },
+    {
+      "path": "src/templates/basic/Home.astro",
+      "sha256": "2a799b3c8605717336f03a592c2cdda4905e816c0345e57782989787805f8d4e",
+      "size": 1871
+    },
+    {
+      "path": "src/templates/basic/index.js",
+      "sha256": "45b0ac9cc239ed7fd1718ec72db63f0bbb181d8c82fcb55e2e9d0fa1aa065469",
+      "size": 1927
+    },
+    {
+      "path": "src/templates/basic/KakaoChat.astro",
+      "sha256": "2d74a79cd55c7de84ab0bdffeeaf1650e493a3d127cf6d3118adccb89ff546c8",
+      "size": 2069
+    },
+    {
+      "path": "src/templates/basic/NotFound.astro",
+      "sha256": "37ea8be50e55b5f829df399241504fbf27549970c582fd8ea2702f20285eb2aa",
+      "size": 326
+    },
+    {
+      "path": "src/templates/basic/PortfolioCell.astro",
+      "sha256": "de080cc1d4e9a8b902bffec28e0210c717abb2f8c425af96be37bf3fc0152016",
+      "size": 2956
+    },
+    {
+      "path": "src/templates/basic/PortfolioList.astro",
+      "sha256": "6607d6ccebf674d3aa9b5cf613a005c97aac4087a405ffe9924f8dad7c048641",
+      "size": 735
+    },
+    {
+      "path": "src/templates/basic/site.css",
+      "sha256": "1e3fd4b9200464e279bfea7958c403ca796717e452b73b0460cb829fd7a6b0bf",
+      "size": 29169
+    },
+    {
+      "path": "src/templates/basic/TopPage.astro",
+      "sha256": "a5dcf2a616b946bd4a6523c4549f9bb2fdb31b9b5a6399cea17c4f00cbe6eb99",
+      "size": 1043
+    },
+    {
+      "path": "src/templates/basic/Work.astro",
+      "sha256": "77a9c649dffa214a3650dae0d08ddc4763b879b305fc384a74526303a578c645",
+      "size": 3284
+    },
+    {
+      "path": "src/templates/masonry/Base.astro",
+      "sha256": "da2973ebad2fd46c5751a3ab403b40c25f4cf8537018051fcbd0b51efed797cc",
+      "size": 426
+    },
+    {
+      "path": "src/templates/masonry/cards.js",
+      "sha256": "d212144b8c57848598be0402701afbeaea154aaa0957d45866edea91c90033ab",
+      "size": 492
+    },
+    {
+      "path": "src/templates/masonry/Grid.astro",
+      "sha256": "bc194978c2f5f57e7bb25bbfc5b8f2451646b2961a2450dc9fab14bf418de5ea",
+      "size": 3831
+    },
+    {
+      "path": "src/templates/masonry/Home.astro",
+      "sha256": "ecfa1e4a96a163e3f359465b5290bdec690ecdc9c88b498b8d8f6c35c2779364",
+      "size": 1052
+    },
+    {
+      "path": "src/templates/masonry/index.js",
+      "sha256": "11c8641563e2466adf763d24e4e225cd2023b57855d00f8438341ac574325fcf",
+      "size": 1839
+    },
+    {
+      "path": "src/templates/masonry/masonry.css",
+      "sha256": "abe73a93970c9dae27f36b7438ecfec4d8fb1cfeb2e4c633f7a5caa9203743f2",
+      "size": 7256
+    },
+    {
+      "path": "src/templates/masonry/NotFound.astro",
+      "sha256": "37ea8be50e55b5f829df399241504fbf27549970c582fd8ea2702f20285eb2aa",
+      "size": 326
+    },
+    {
+      "path": "src/templates/masonry/PortfolioCell.astro",
+      "sha256": "45f105ac0ab5a2c7318e62f3cfda3c9e4f9ba73e209168926c744b8b0ee9ac7b",
+      "size": 1170
+    },
+    {
+      "path": "src/templates/masonry/PortfolioList.astro",
+      "sha256": "51156ee0738d8ce5d3e54ac9844b158a131731defb9f8f057f2f0c73109b84a0",
+      "size": 526
+    },
+    {
+      "path": "src/templates/masonry/TopPage.astro",
+      "sha256": "13167062c739ba44aa84348204a8bc555c69108980e63cc1c307dcb52c009591",
+      "size": 1018
+    },
+    {
+      "path": "src/templates/masonry/Work.astro",
+      "sha256": "cc3945d805071f43851f2cfa75052ce63c1558c02ba1c9d0ac063aa0d2055e8c",
+      "size": 3250
+    },
+    {
+      "path": "src/templates/product/Base.astro",
+      "sha256": "74eb35126c133dae898e4c9e5b606d4863acdd992b5981c925963eae53c0ef11",
+      "size": 595
+    },
+    {
+      "path": "src/templates/product/Home.astro",
+      "sha256": "e6ea6e92a61c731b81a8acde299d73b5968f244905c706b58d2c3459f780560b",
+      "size": 978
+    },
+    {
+      "path": "src/templates/product/index.js",
+      "sha256": "2dac86419293c4ae841af77d205fe9c612abd776fc0bf9c5c5b85f512464f26d",
+      "size": 1674
+    },
+    {
+      "path": "src/templates/product/Items.astro",
+      "sha256": "829468361fda25f8f1ad3b421c45e8e5e4ad8fc6bba367f3d80768772a1bc56f",
+      "size": 1465
+    },
+    {
+      "path": "src/templates/product/lines.js",
+      "sha256": "d54e3fa40452656c4d61ffaea24170b28446ae1507865a21c7808897eda58959",
+      "size": 332
+    },
+    {
+      "path": "src/templates/product/NotFound.astro",
+      "sha256": "37ea8be50e55b5f829df399241504fbf27549970c582fd8ea2702f20285eb2aa",
+      "size": 326
+    },
+    {
+      "path": "src/templates/product/PortfolioCell.astro",
+      "sha256": "67de523a90deda64778140dd1b8642e3a049dc9d8dfbc74c1e70f447749cfb4e",
+      "size": 1132
+    },
+    {
+      "path": "src/templates/product/PortfolioList.astro",
+      "sha256": "514943bcc86d06cd722a3fb568e3fc6dffa95e258975e02f4edfb3abbcea15e3",
+      "size": 359
+    },
+    {
+      "path": "src/templates/product/product.css",
+      "sha256": "491da2c6ba01744fc6b739285947bf5323a443309e1daef74ce8c26ba06d25cb",
+      "size": 6949
+    },
+    {
+      "path": "src/templates/product/Sections.astro",
+      "sha256": "ac6a6cf7154898ecaabdcc47950395b5cd80f92e5db1fe2be031dd780ebd9f0e",
+      "size": 476
+    },
+    {
+      "path": "src/templates/product/TopPage.astro",
+      "sha256": "9dac72ff970665f3c954365e7b79ea2e8f77bb561f73a4b6a696e27be80edbb4",
+      "size": 1021
+    },
+    {
+      "path": "src/templates/product/Work.astro",
+      "sha256": "ebed1b72b090a8727602817aaf3ae0fabf83a74fd55049ef36c42f8b150fb80f",
+      "size": 3716
     },
     {
       "path": "tools/admin-ui.html",
-      "sha256": "ad8cb2b0bbe549738ee802e8c87763abe1e5efc79d70dd9632ba03ba90ed07f0",
-      "size": 114962
+      "sha256": "5a9b93b3be6cfce2cbbd66783fdb97ca84efe13035978a702b1c2ce6a78c0ee2",
+      "size": 262586
     },
     {
       "path": "tools/admin.mjs",
-      "sha256": "0df438934f13d69ca62c0235b293e3dd6f9787f6df575a052d57352709b31d24",
-      "size": 52383
+      "sha256": "9b4c66ea80780b12aa5af46e4fb6104564a90c3b34412002c76e61471794834d",
+      "size": 128186
     },
     {
       "path": "tools/build-images.mjs",
-      "sha256": "2ab871a6ecfc0d04864078d872dec656528cdbf9e4c2652829b8da93a54503ed",
-      "size": 8379
+      "sha256": "6ffadc641e3791bb9a4737c4d225c8f4e1424b26405a5b6d51999d99b7b23557",
+      "size": 16356
+    },
+    {
+      "path": "tools/ensure-images.mjs",
+      "sha256": "c7c4b22ca3365cf0abb6dccb4199df9e3617fd676800480c46709fa3718a1efd",
+      "size": 1692
+    },
+    {
+      "path": "tools/platform-publish.mjs",
+      "sha256": "818936c0ecb147f15448ef468be630ff817fcf0e2564aeabd808d4ca41bb94b3",
+      "size": 18081
     },
     {
       "path": "tools/runner.mjs",
-      "sha256": "35f21a5980160272ea0950c3d14db7b2b393cd09228556286a567d6da22e7ef0",
-      "size": 4088
+      "sha256": "88082bb50de815e07b67c3ade88150b0664708c37ce2e38cf5e42fc5308ee5d6",
+      "size": 16389
     },
     {
       "path": "tools/scan.mjs",
-      "sha256": "d4d4f6b760243a5ed01e9cdbc86409e87eeee5cb868387d818a0c8256f466734",
-      "size": 32345
+      "sha256": "5de606aed63a8d69d18d8d8172f90d0178091e4234f1e909811b7930627b0f8a",
+      "size": 83235
+    },
+    {
+      "path": "tools/video.mjs",
+      "sha256": "63523010ca0717c44be73b6d78a3f684e80e62cc78981a9af7f88cfc3183f1be",
+      "size": 25230
     }
   ]
 }

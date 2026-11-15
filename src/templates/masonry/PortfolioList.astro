@@ -1,0 +1,17 @@
+---
+import Base from './Base.astro'
+import Grid from './Grid.astro'
+import CatNav from '../basic/CatNav.astro'
+import { getCategories } from '../../lib/source.js'
+import { cards } from './cards.js'
+
+// 카테고리는 위의 내비(각 카테고리 쪽으로 가는 링크)로 가르고, 여기는 모두를 한 격자에 새것부터 쌓습니다
+const all = cards(getCategories())
+---
+<Base title="Portfolio">
+  <section class="work wrap">
+    <h1>Portfolio</h1>
+    <CatNav />
+    <Grid items={all} />
+  </section>
+</Base>

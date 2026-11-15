@@ -1,10 +1,4 @@
 ---
-import Base from '../layouts/Base.astro'
+import { NotFound } from '../../data/template.js'
 ---
-<Base title="없는 주소" noindex={true}>
-  <section class="work wrap">
-    <p class="eyebrow"><span class="tick"></span>404</p>
-    <h1>이 주소에는 아무것도 없습니다</h1>
-    <div class="prose"><p><a href="/">처음으로 돌아가기</a></p></div>
-  </section>
-</Base>
+<NotFound />

@@ -1,0 +1,13 @@
+---
+/* 분류(카테고리)마다 구역 제목(「기본」의 .band) 아래 상품 칸. 목록 · 메인을 안 만들었을 때의 첫 화면이 함께 씁니다 */
+import Items from './Items.astro'
+import { item } from './lines.js'
+const { categories = [] } = Astro.props
+---
+{categories.map((c) => (
+  <section class="band wrap">
+    <h2>{c.name}</h2>
+    {c.description && <p class="note">{c.description}</p>}
+    <Items items={c.projects.map(item)} />
+  </section>
+))}

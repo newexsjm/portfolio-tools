@@ -1,0 +1,186 @@
+---
+/**
+ * 라이트박스 — 상세 페이지의 사진을 누르면 검은 바탕에 크게(2026-11-15 진만).
+ * 「n / 전체」 · 닫기 · 이전 · 다음(처음과 끝에서 돌아감) · 아래 축소 · 확대(1 ~ 4배, 확대하면 끌어서 옮김 · 두 번 누르면 2배 / 원래대로) ·
+ * Esc ← → + − · 휴대폰 밀기(확대 안 했을 때) · 사진 바깥 누르면 닫힘. 캡션이 있으면 아래에.
+ *
+ * 어느 사진인지는 쓰는 쪽이 정합니다 — 사진 영역을 감싼 요소에 data-lightbox 를 달면 그 안의 img 를 문서 차례대로 모읍니다
+ * (템플릿마다 사진 영역의 마크업이 달라서). 띄울 때는 srcset 에서 가장 큰 파일을 고릅니다.
+ * 바깥 부품 없이 브라우저의 <dialog> 와 짧은 스크립트 하나. <dialog> 를 모르는 브라우저 · 스크립트가 막힌 곳에서는 지금처럼 사진만 보입니다.
+ * 꾸밈과 스크립트는 이 부품을 넣은 쪽(사진이 있는 상세)에만 나갑니다 — site.css 에 두면 모든 쪽의 CSS 가 바뀜
+ */
+const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+---
+<dialog class="lb" aria-label="사진 크게 보기">
+  <p class="lb-count" aria-live="polite"></p>
+  <button type="button" class="lb-btn lb-close" aria-label="닫기" set:html={icon('M7 7l10 10M17 7L7 17')}></button>
+  {/* 처음 초점은 여기(테두리 없음) — 닫기 단추에 초점 테두리가 그려지지 않게 */}
+  <div class="lb-stage" tabindex="-1" autofocus>
+    <div class="lb-view"><img class="lb-img" alt="" draggable="false" /></div>
+    <p class="lb-cap"></p>
+  </div>
+  <button type="button" class="lb-btn lb-nav lb-prev" aria-label="이전 사진" set:html={icon('M15 5l-7 7 7 7')}></button>
+  <button type="button" class="lb-btn lb-nav lb-next" aria-label="다음 사진" set:html={icon('M9 5l7 7-7 7')}></button>
+  <div class="lb-zoom">
+    <button type="button" class="lb-btn lb-out" aria-label="축소" set:html={icon('M6 12h12')}></button>
+    <span class="lb-pct" aria-live="polite">100%</span>
+    <button type="button" class="lb-btn lb-in" aria-label="확대" set:html={icon('M12 6v12M6 12h12')}></button>
+  </div>
+</dialog>
+
+<style is:inline>
+  [data-lightbox] img { cursor: zoom-in; }
+  .lb {
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0; background: #000; color: #fff; overflow: hidden;
+  }
+  .lb::backdrop { background: #000; }
+  .lb-stage {
+    position: absolute; inset: 64px 80px 92px; outline: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .lb-view { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .lb-img {
+    display: block; width: auto; height: auto; max-width: 100%; max-height: 100%;
+    object-fit: contain; border: 0; border-radius: 0; background: none;
+    user-select: none; -webkit-user-drag: none; touch-action: none;
+    transform-origin: center center; transition: transform .18s ease-out;
+  }
+  .lb.lb-zoomed .lb-img { cursor: grab; }
+  .lb.lb-drag .lb-img { cursor: grabbing; transition: none; }
+  .lb-cap { flex: none; margin: 12px 0 0; min-height: 1.4em; font-size: 14px; line-height: 1.4; color: #c8c8c8; text-align: center; }
+  .lb-count { position: absolute; top: 22px; left: 22px; margin: 0; font-size: 14px; color: #c8c8c8; font-variant-numeric: tabular-nums; }
+  /* 단추는 모두 같은 반투명 원 — 닫기 · 이전 · 다음 · 축소 · 확대 */
+  .lb-btn {
+    display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
+    border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer;
+  }
+  .lb-btn svg { width: 24px; height: 24px; }
+  .lb-btn:hover { background: rgba(255, 255, 255, .22); }
+  .lb-btn:focus { outline: none; }
+  .lb-btn:focus-visible { box-shadow: 0 0 0 2px rgba(255, 255, 255, .7); }
+  .lb-btn:disabled { opacity: .3; cursor: default; background: rgba(255, 255, 255, .1); }
+  .lb-close, .lb-nav { position: absolute; }
+  .lb-close { top: 10px; right: 12px; }
+  .lb-nav { top: 50%; transform: translateY(-50%); }
+  .lb-prev { left: 16px; }
+  .lb-next { right: 16px; }
+  .lb.lb-one .lb-nav { display: none; }
+  .lb-zoom { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; }
+  .lb-pct { min-width: 3.4em; text-align: center; font-size: 13px; color: #c8c8c8; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) {
+    .lb-stage { inset: 60px 8px 92px; }
+    /* 아래 한 줄에 이전 · 축소 · 확대 · 다음 — 엄지로 누르기 쉽게 */
+    .lb-nav { top: auto; bottom: 22px; transform: none; }
+    .lb-prev { left: 16px; }
+    .lb-next { right: 16px; }
+    .lb-zoom { gap: 6px; }
+  }
+  @media print { .lb { display: none; } }
+</style>
+
+<script is:inline>
+  (() => {
+    const dlg = document.querySelector('dialog.lb');
+    if (!dlg || typeof dlg.showModal !== 'function') return;
+    const imgs = [...document.querySelectorAll('[data-lightbox] img')];
+    if (!imgs.length) return;
+    const $ = (s) => dlg.querySelector(s);
+    const big = $('.lb-img'), cap = $('.lb-cap'), count = $('.lb-count'), pct = $('.lb-pct'), view = $('.lb-view');
+    const bIn = $('.lb-in'), bOut = $('.lb-out');
+    dlg.classList.toggle('lb-one', imgs.length < 2);
+
+    // srcset 에서 가장 큰 것 — 없으면 src
+    const largest = (img) => {
+      let best = img.currentSrc || img.src, w = 0;
+      for (const part of (img.getAttribute('srcset') || '').split(',')) {
+        const [url, d] = part.trim().split(/\s+/);
+        const n = parseInt(d, 10);
+        if (url && n > w) { w = n; best = url; }
+      }
+      return best;
+    };
+    // 캡션 — 템플릿마다 자리가 달라 가까운 것부터
+    const caption = (img) => {
+      const el = img.closest('figure')?.querySelector('figcaption')
+        || img.closest('.mz-in')?.querySelector('.mz-cap')
+        || img.closest('.art-link')?.querySelector('.art-line');
+      return (el?.textContent || '').trim();
+    };
+
+    // ── 확대 · 축소 — 배율 단계, 확대하면 끌어서 옮김(사진이 보이는 자리 밖으로는 안 나감)
+    const STEPS = [1, 1.5, 2, 3, 4];
+    let z = 0, tx = 0, ty = 0;
+    const clamp = () => {
+      const s = STEPS[z], mx = Math.max(0, (big.offsetWidth * s - view.clientWidth) / 2), my = Math.max(0, (big.offsetHeight * s - view.clientHeight) / 2);
+      tx = Math.min(mx, Math.max(-mx, tx)); ty = Math.min(my, Math.max(-my, ty));
+    };
+    const paint = () => {
+      clamp();
+      big.style.transform = z ? `translate(${tx}px, ${ty}px) scale(${STEPS[z]})` : '';
+      pct.textContent = `${Math.round(STEPS[z] * 100)}%`;
+      bOut.disabled = z === 0; bIn.disabled = z === STEPS.length - 1;
+      dlg.classList.toggle('lb-zoomed', z > 0);
+    };
+    const zoom = (k) => { z = Math.min(STEPS.length - 1, Math.max(0, k)); if (!z) { tx = 0; ty = 0; } paint(); };
+
+    let at = 0;
+    const show = (i) => {
+      at = (i + imgs.length) % imgs.length;
+      const img = imgs[at];
+      z = 0; tx = 0; ty = 0; paint();
+      big.src = largest(img);
+      big.alt = img.alt || '';
+      cap.textContent = caption(img);
+      count.textContent = `${at + 1} / ${imgs.length}`;
+      for (const k of [at - 1, at + 1]) { const n = imgs[(k + imgs.length) % imgs.length]; if (n) new Image().src = largest(n); }
+    };
+    const open = (i) => { show(i); dlg.showModal(); document.documentElement.style.overflow = 'hidden'; };
+    const close = () => dlg.close();
+    dlg.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+
+    imgs.forEach((img, i) => img.addEventListener('click', (e) => { e.preventDefault(); open(i); }));
+    $('.lb-close').addEventListener('click', close);
+    $('.lb-prev').addEventListener('click', () => show(at - 1));
+    $('.lb-next').addEventListener('click', () => show(at + 1));
+    bIn.addEventListener('click', () => zoom(z + 1));
+    bOut.addEventListener('click', () => zoom(z - 1));
+    big.addEventListener('dblclick', () => zoom(z ? 0 : 2));
+
+    // 끌어서 옮기기(확대했을 때만) — 끈 뒤의 클릭은 닫기로 안 침
+    let drag = null, moved = false;
+    big.addEventListener('pointerdown', (e) => {
+      if (!z) return;
+      drag = { x: e.clientX - tx, y: e.clientY - ty }; moved = false;
+      big.setPointerCapture(e.pointerId); dlg.classList.add('lb-drag');
+    });
+    big.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      tx = e.clientX - drag.x; ty = e.clientY - drag.y; moved = true; paint();
+    });
+    const endDrag = () => { drag = null; dlg.classList.remove('lb-drag'); };
+    big.addEventListener('pointerup', endDrag);
+    big.addEventListener('pointercancel', endDrag);
+
+    // 사진 바깥(검은 곳)을 누르면 닫힘
+    dlg.addEventListener('click', (e) => {
+      if (moved) { moved = false; return; }
+      if (e.target === dlg || e.target.classList.contains('lb-stage') || e.target === view) close();
+    });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(at + 1); }
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); zoom(z + 1); }
+      if (e.key === '-' || e.key === '_') { e.preventDefault(); zoom(z - 1); }
+    });
+    // 휴대폰 — 옆으로 밀면 넘김(확대했을 때는 끌기로 씀)
+    let x0 = null;
+    dlg.addEventListener('touchstart', (e) => { x0 = !z && e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    dlg.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1));
+    });
+    addEventListener('resize', () => { if (dlg.open && z) paint(); });
+  })();
+</script>

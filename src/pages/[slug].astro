@@ -1,34 +1,11 @@
 ---
-import Base from '../layouts/Base.astro'
-import Card from '../components/Card.astro'
-import Blocks from '../components/Blocks.astro'
-import CatNav from '../components/CatNav.astro'
-import { getTopRoutes, getCategories, getSitePage } from '../lib/source.js'
+import { TopPage } from '../../data/template.js'
+import { getTopRoutes } from '../lib/source.js'
 
+// 카테고리와 기본 페이지가 같은 주소 공간을 씁니다 — 주소는 템플릿과 무관합니다
 export function getStaticPaths() { return getTopRoutes() }
 
 const { slug } = Astro.params
 const { kind } = Astro.props
-const cat = kind === 'category' ? getCategories().find((c) => c.slug === slug) : null
-const page = kind === 'page' ? getSitePage(slug) : null
 ---
-{cat && (
-  <Base title={cat.name} description={cat.description}>
-    <section class="work wrap">
-      <h1>{cat.name}</h1>
-      <CatNav current={cat.slug} />
-      {cat.description && <p class="lede">{cat.description}</p>}
-      <div class="grid" style="margin-top:30px">
-        {cat.projects.map((p) => <Card p={p} />)}
-      </div>
-    </section>
-  </Base>
-)}
-{page && (
-  <Base title={page.title}>
-    <section class="work wrap">
-      <h1>{page.title}</h1>
-      <Blocks blocks={page.blocks} />
-    </section>
-  </Base>
-)}
+<TopPage slug={slug} kind={kind} />

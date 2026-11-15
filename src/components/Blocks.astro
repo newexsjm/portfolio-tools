@@ -1,5 +1,10 @@
 ---
 import Figure from './Figure.astro'
+import Slideshow from './Slideshow.astro'
+// 포트폴리오 열의 모양은 템플릿 몫입니다 — scan 이 고른 템플릿 하나만 이 다리(data/template.js)로 들어옵니다
+import { PortfolioCell } from '../../data/template.js'
+// 새 창 여부는 그리는 쪽이 정합니다. 푸터도 같은 것을 쓰므로 판단은 source.js 하나입니다
+import { withTargets } from '../lib/source.js'
 
 const { blocks = [] } = Astro.props
 
@@ -14,11 +19,15 @@ const sizesFor = (cols, pct) =>
 const mapSrc = (addr, zoom) =>
   `https://maps.google.com/maps?q=${encodeURIComponent(addr)}&z=${zoom}&hl=ko&output=embed`
 ---
-{blocks.map((b) => {
+{blocks.map((b, i) => {
+  /* 행마다 이름을 답니다. 페이지 안에서 몇 번째 행인지가 그대로 이름이라
+   * 본문에는 새 표기가 생기지 않습니다 — 세는 것은 여기서만 합니다.
+   * 관리 화면의 미리보기가 이 이름으로 「이 장을 보여 달라」고 알려줍니다 */
+  const rowId = `row-${i + 1}`
   const row = (
-    <div class={`row c${b.cols}`}>
+    <div class={`row c${b.cols}`} id={rowId}>
       {b.cells.map((c) => {
-        if (c.kind === 'text') return <div class="cell prose" set:html={c.html} />
+        if (c.kind === 'text') return <div class="cell prose" set:html={withTargets(c.html)} />
         if (c.kind === 'map') return (
           <div class="cell">
             <div class="map">
@@ -27,6 +36,8 @@ const mapSrc = (addr, zoom) =>
             </div>
           </div>
         )
+        if (c.kind === 'portfolio') return <PortfolioCell cell={c} />
+        if (c.kind === 'slideshow') return <Slideshow cell={c} rowId={rowId} />
         return (
           <div class="cell">
             <div class="fit" style={c.pct < 100 ? `width:${c.pct}%` : undefined}>
@@ -39,3 +50,105 @@ const mapSrc = (addr, zoom) =>
   )
   return b.stage ? <div class={`stage stage-${b.stage}`}>{row}</div> : row
 })}
+
+{blocks.some((b) => b.cells.some((c) => c.kind === 'portfolio' && c.nav.length > 0)) && (
+  <script is:inline>
+    {/*
+      카테고리 거르기는 이 페이지 안에서 끝납니다 — 주소가 바뀌지 않습니다.
+      자바스크립트가 막히면 단추가 안 듣고 전부 그대로 보입니다. 못 보는 것은 없습니다.
+    */}
+    document.querySelectorAll('.pf').forEach((box) => {
+      const nav = box.querySelector('.pf-nav');
+      if (!nav) return;
+      nav.addEventListener('click', (e) => {
+        const hit = e.target.closest('button');
+        if (!hit) return;
+        const want = hit.dataset.cat || '';
+        nav.querySelectorAll('button').forEach((x) => {
+          const on = x === hit;
+          x.classList.toggle('on', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        box.querySelectorAll('.pf-item').forEach((it) => {
+          it.hidden = Boolean(want) && it.dataset.cat !== want;
+        });
+      });
+    });
+  </script>
+)}
+
+{blocks.some((b) => b.cells.some((c) => c.kind === 'slideshow')) && (
+  <script is:inline>
+    {/*
+      슬라이드쇼는 이 조각 하나가 페이지의 모든 슬라이드를 맡습니다.
+      자바스크립트가 막혀도 첫 장은 보입니다 — .on 을 서버에서 미리 박아 둡니다.
+    */}
+    document.querySelectorAll('.slides').forEach((box) => {
+      // 장 하나가 그림 + 문구 한 덩어리라, 바뀌는 것은 그림이 아니라 장입니다
+      const imgs = [...box.querySelectorAll('.slides-track .slide')];
+      // 장이 하나뿐이어도 배경 영상은 틀어야 합니다. 넘길 것이 없을 뿐입니다
+      if (imgs.length < 2) {
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          for (const v of box.querySelectorAll('.slide-video[data-src]')) v.src = v.dataset.src;
+        }
+        return;
+      }
+      const dots = [...box.querySelectorAll('.slides-dots button')];
+
+      /* 관리 화면의 미리보기가 「이 장을 보여 달라」고 주소의 해시로 알려줍니다
+         (#row-2-slide-3). 해시가 없으면 -1 이고 여기까지와 똑같이 돕니다 —
+         실제 방문자에게는 아무것도 달라지지 않습니다.
+         한 페이지에 슬라이드쇼가 둘이어도 제 안에 있는 장만 받습니다 */
+      const want = (() => {
+        const h = decodeURIComponent(location.hash).slice(1);
+        if (!/^row-\d+-slide-\d+$/.test(h)) return -1;
+        const el = document.getElementById(h);
+        return el && box.contains(el) ? imgs.indexOf(el) : -1;
+      })();
+
+      /* 자동 넘김이 꺼져 있으면 좌우 버튼과 인디케이터로만 넘깁니다.
+         고른 장이 있을 때도 0 입니다 — 안 그러면 몇 초 뒤 넘어가 고른 장이
+         사라집니다. 마우스가 지나갈 때 다시 도는 것도 여기서 함께 막힙니다 */
+      const wait = (box.dataset.auto === '1' && want < 0) ? (Number(box.dataset.interval) || 0) : 0;
+      const loop = box.dataset.loop === '1';
+      let at = 0, timer = null;
+
+      // 움직임을 줄이라고 한 사람에게는 영상을 아예 안 답니다 — 표지 그림만 남습니다
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!still) {
+        for (const v of box.querySelectorAll('.slide-video[data-src]')) v.src = v.dataset.src;
+      }
+
+      const show = (i) => {
+        at = loop ? (i + imgs.length) % imgs.length : Math.min(Math.max(i, 0), imgs.length - 1);
+        imgs.forEach((im, k) => im.classList.toggle('on', k === at));
+        // 안 보이는 장의 영상은 멈춥니다. 여럿이 한꺼번에 돌면 회선을 다 먹습니다
+        imgs.forEach((im, k) => {
+          const v = im.querySelector('.slide-video');
+          if (!v || !v.src) return;
+          if (k === at) v.play?.().catch(() => {}); else v.pause?.();
+        });
+        dots.forEach((d, k) => d.classList.toggle('on', k === at));
+        const prev = box.querySelector('.slides-nav.prev');
+        const next = box.querySelector('.slides-nav.next');
+        // 순환하지 않을 때는 끝에서 더 갈 곳이 없다는 것을 버튼으로 보입니다
+        if (prev) prev.disabled = !loop && at === 0;
+        if (next) next.disabled = !loop && at === imgs.length - 1;
+      };
+      const start = () => { if (wait > 0) timer = setInterval(() => show(at + 1), wait); };
+      const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+      const jump = (i) => { stop(); show(i); start(); };
+
+      box.querySelector('.slides-nav.prev')?.addEventListener('click', () => jump(at - 1));
+      box.querySelector('.slides-nav.next')?.addEventListener('click', () => jump(at + 1));
+      dots.forEach((d, k) => d.addEventListener('click', () => jump(k)));
+
+      // 읽는 동안 넘어가면 방해가 됩니다
+      box.addEventListener('mouseenter', stop);
+      box.addEventListener('mouseleave', start);
+
+      show(want >= 0 ? want : 0);
+      start();
+    });
+  </script>
+)}

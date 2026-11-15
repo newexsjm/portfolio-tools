@@ -1,0 +1,30 @@
+---
+import Base from './Base.astro'
+import Sections from './Sections.astro'
+import Blocks from '../../components/Blocks.astro'
+import Figure from '../../components/Figure.astro'
+import { getSite, getMainPage, getCategories } from '../../lib/source.js'
+
+const site = getSite()
+const main = getMainPage()
+// 메인 페이지를 안 만들었을 때만 쓰이는 대체 화면 — 프로필 한 덩어리 아래에 분류마다 상품 칸
+const cats = main ? [] : getCategories()
+---
+<Base>
+  {main ? (
+    <div class="wrap"><Blocks blocks={main.blocks} /></div>
+  ) : (
+    <>
+      <section class="hero wrap">
+        {site.about?.image && (
+          <div style="max-width:140px;margin:0 0 20px">
+            <Figure img={site.about.image} sizes="140px" />
+          </div>
+        )}
+        <h1>{site.title || '작업 기록'}</h1>
+        {site.description && <p class="lede">{site.description}</p>}
+      </section>
+      <Sections categories={cats} />
+    </>
+  )}
+</Base>

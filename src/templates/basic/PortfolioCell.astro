@@ -1,0 +1,67 @@
+---
+/**
+ * 포트폴리오 열 하나 — 고른 카테고리의 카드 또는 메인 노출 그림의 격자.
+ * 무엇을 낼지는 source.js(portfolioCell)가 정하고, 여기는 모양만 그립니다.
+ * 카테고리 거르기 스크립트는 아직 공용 Blocks.astro 에 있습니다(이 마크업의 .pf-nav · .pf-item 을 봄)
+ */
+const { cell: c } = Astro.props
+---
+<div class="cell pf">
+  {c.heading && <h2 class="pf-head">{c.heading}</h2>}
+  {c.nav.length > 0 && (
+    <nav class="catnav pf-nav">
+      <button type="button" class="on" data-cat="" aria-pressed="true">전체</button>
+      {c.nav.map((n) => (
+        <button type="button" data-cat={n.dir} aria-pressed="false">{n.name}</button>
+      ))}
+    </nav>
+  )}
+  <div class="grid">
+    {c.view === 'cards'
+      ? c.items.map((p) => (
+          <div class="pf-item" data-cat={p.cat}>
+            {/* 목록 카드와 같은 모양입니다. 다른 것은 연·월이 클라이언트
+                옆에 함께 나온다는 것뿐입니다 — 블록에 섞어 놓으면
+                언제 한 일인지가 목록보다 더 궁금해집니다 */}
+            <a class="card" href={p.href}>
+              <div class="shot">
+                {p.cover && (
+                  <img src={p.cover.src} srcset={p.cover.srcset}
+                       sizes="(max-width: 640px) 100vw, 300px"
+                       width={p.cover.width} height={p.cover.height}
+                       alt="" loading="lazy" decoding="async" />
+                )}
+              </div>
+              {c.showName && (
+                <div class="meta">
+                  <h3>{p.title}</h3>
+                  {(p.client || p.date) && (
+                    <p class="who">{[p.client, p.date].filter(Boolean).join(' · ')}</p>
+                  )}
+                  {/* 가격 — 목록 카드(Card.astro)와 같은 줄 */}
+                  {p.price && <p class="who price" style="color:var(--ink);font-weight:700">{p.price}</p>}
+                  {p.tags?.length > 0 && (
+                    <div class="tags">{p.tags.map((t) => <span>{t}</span>)}</div>
+                  )}
+                </div>
+              )}
+            </a>
+          </div>
+        ))
+      : c.items.map((img) => (
+          <div class="pf-item">
+            {/* 카드와 같이 그 프로젝트로 갑니다. 대체 텍스트가 비어 있으면
+                링크에 읽을 것이 없어 프로젝트 이름을 대신 씁니다 */}
+            <a class="pf-link" href={img.href}>
+              <div class="pf-shot">
+                <img src={img.src} srcset={img.srcset}
+                     sizes="(max-width: 640px) 100vw, 300px"
+                     width={img.width} height={img.height}
+                     alt={img.alt || img.title} loading="lazy" decoding="async" />
+              </div>
+              {c.showName && <p class="pf-title">{img.title}</p>}
+            </a>
+          </div>
+        ))}
+  </div>
+</div>

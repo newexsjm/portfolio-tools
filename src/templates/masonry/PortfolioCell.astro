@@ -1,0 +1,24 @@
+---
+/**
+ * 포트폴리오 열 하나 — 고른 카테고리의 프로젝트(대표 그림) 또는 메인 노출 그림을 엇갈려 쌓습니다.
+ * 무엇을 낼지는 source.js(portfolioCell)가 정하고, 여기는 모양만. 카테고리 거르기는 공용 Blocks.astro 의 스크립트가
+ * .pf · .pf-nav · .pf-item · data-cat 을 보고 칸에 hidden 을 겁니다 — 이름을 바꾸면 거르기가 말없이 안 듣습니다
+ */
+import Grid from './Grid.astro'
+const { cell: c } = Astro.props
+const items = c.view === 'cards'
+  ? c.items.map((p) => ({ href: p.href, img: p.cover, cat: p.cat, title: c.showName ? p.title : '', sub: c.showName ? p.price : '' }))
+  : c.items.map((img) => ({ href: img.href, img, title: c.showName ? img.title : '' }))
+---
+<div class="cell pf">
+  {c.heading && <h2 class="pf-head">{c.heading}</h2>}
+  {c.nav.length > 0 && (
+    <nav class="catnav pf-nav">
+      <button type="button" class="on" data-cat="" aria-pressed="true">전체</button>
+      {c.nav.map((n) => (
+        <button type="button" data-cat={n.dir} aria-pressed="false">{n.name}</button>
+      ))}
+    </nav>
+  )}
+  <Grid items={items} pf={true} />
+</div>
